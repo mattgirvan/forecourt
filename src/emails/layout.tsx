@@ -309,7 +309,7 @@ export function Email({ doc }: { doc: EmailDoc }) {
                           <tbody>
                             <tr>
                               <td style={{ paddingRight: "8px", verticalAlign: "middle" }}>
-                                <img src={`${SITE_URL}/mark.png`} width="22" height="22" alt="" style={{ display: "block", border: 0, borderRadius: "5px" }} />
+                                <img src={`${SITE_URL}/mark.png?v=4`} width="48" height="48" alt="" style={{ display: "block", border: 0, borderRadius: "10px" }} />
                               </td>
                               <td className="fc-dark-text" style={{ fontFamily: FONT, fontSize: "17px", lineHeight: "22px", fontWeight: 700, color: C.heroText, verticalAlign: "middle" }}>
                                 Forecourt

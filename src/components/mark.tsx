@@ -1,15 +1,30 @@
 import { cn } from "@/lib/utils";
 
+/** Main Gauge mark. Use at 48px and above. Favicon sizes use /favicon.svg and /favicon-32.png. */
 export function Mark({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 24 24"
+    <img
+      src="/brand/mark-dark.svg"
+      alt=""
+      width={48}
+      height={48}
+      decoding="async"
       aria-hidden
-      className={cn("size-6 text-fg", className)}
-    >
-      <rect x="2" y="14" width="9" height="8" rx="1" fill="currentColor" opacity="0.92" />
-      <rect x="13" y="8" width="9" height="14" rx="1" fill="currentColor" opacity="0.55" />
-      <path d="M2 6h20" stroke="currentColor" strokeWidth="1.4" opacity="0.85" />
-    </svg>
+      className={cn("size-12", className)}
+    />
+  );
+}
+
+/** Horizontal lockup (mark plus Forecourt.me). Keep at least 200px wide so .me stays clear. */
+export function Lockup({ className }: { className?: string }) {
+  return (
+    <img
+      src="/brand/lockup-dark.svg"
+      alt="Forecourt"
+      width={211}
+      height={48}
+      decoding="async"
+      className={cn("h-12 w-[211px] max-w-none shrink-0", className)}
+    />
   );
 }

@@ -267,11 +267,11 @@ export function readOgSite(cwd = process.cwd()) {
   }
 }
 
-/** A plain root-level image file name, e.g. "/og-2026-10.jpg". */
+/** A plain root-level image file name, e.g. "/social-share-1200x630.png". */
 const SITE_CARD_PATH_RE = /^\/[A-Za-z0-9][A-Za-z0-9._-]*\.(?:jpe?g|png)$/i;
 
 /**
- * site.json `image` (e.g. "/og-2026-10.jpg"), but only when that file is
+ * site.json `image` (e.g. "/social-share-1200x630.png"), but only when that file is
  * really in public/. Lets a site ship a new card under a fresh filename so
  * link-preview caches refetch it, without deleting public/og.jpg.
  */

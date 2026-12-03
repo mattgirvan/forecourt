@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Mark } from "@/components/mark";
+import { Lockup } from "@/components/mark";
 import { NewsletterForm } from "@/components/newsletter-form";
 import { openNewsletterSheet } from "@/components/newsletter-reach";
 import { LEGAL, LEGAL_LINKS } from "@/lib/legal";
@@ -22,9 +22,8 @@ export function SiteFooter() {
       </div>
       <div className="mx-auto flex max-w-5xl flex-col gap-8 rounded-[2rem] border border-line bg-surface px-6 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <div>
-          <div className="flex items-center gap-2">
-            <Mark className="size-5" />
-            <span className="text-sm font-medium">Forecourt</span>
+          <div className="flex items-center">
+            <Lockup />
           </div>
           <p className="mt-2 text-sm text-muted">The screen on the sales desk.</p>
           <p className="mt-2 text-[13px] text-muted">Built in Scotland for UK motor trade desks.</p>
