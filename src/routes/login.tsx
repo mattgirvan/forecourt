@@ -202,7 +202,7 @@ function Login() {
                 ? "Signing you in…"
                 : sent
                   ? `We sent a code to ${email}. Type it here.`
-                  : "Use the email your dealership gave us. We will send a 6 digit code."}
+                  : "Use the email your dealership gave us. We will send a code to your email."}
             </p>
           </div>
           <div className="mt-6 space-y-4">
