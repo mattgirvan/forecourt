@@ -2,6 +2,7 @@ import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { MoreHorizontal, type LucideIcon } from "lucide-react";
 import { getSb } from "@/lib/sb";
+import { Mark } from "@/components/mark";
 import { cn } from "@/lib/utils";
 
 /**
@@ -189,7 +190,7 @@ export function AppShell({
 function Brand({ sub }: { sub: string }) {
   return (
     <Link to="/" className="fc-brand" aria-label="Forecourt home">
-      <i aria-hidden />
+      <Mark />
       <span>
         Forecourt
         <small>{sub}</small>

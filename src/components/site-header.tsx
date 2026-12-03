@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Mark } from "@/components/mark";
+import { Lockup } from "@/components/mark";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { GetUpdatesButton } from "@/components/newsletter-reach";
@@ -81,10 +81,9 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40">
       <div className="nav-veil" aria-hidden />
       <div className="relative px-3 pt-3 sm:px-4 sm:pt-4">
-        <div className="nav-glass mx-auto flex h-12 max-w-5xl items-center justify-between gap-2 rounded-full px-2 pl-3 sm:h-14 sm:px-3">
-          <Link to="/" className="flex items-center gap-2 text-fg">
-            <Mark className="size-6" />
-            <span className="text-sm font-medium tracking-tight">Forecourt</span>
+        <div className="nav-glass mx-auto flex h-16 max-w-5xl items-center justify-between gap-2 rounded-full px-2 pl-3 sm:px-3">
+          <Link to="/" className="flex items-center text-fg">
+            <Lockup />
           </Link>
           <nav className="hidden items-center md:flex">
             {links.map((l) => (

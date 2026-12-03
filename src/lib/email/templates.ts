@@ -36,7 +36,7 @@ const C = {
 const SANS = "Inter,'Helvetica Neue',Helvetica,Arial,sans-serif";
 const MONO = "'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace";
 const SITE = "https://www.forecourt.me";
-const LOGO = `${SITE}/mark.png?v=3`;
+const LOGO = `${SITE}/mark.png?v=4`;
 
 export const EMAIL_FROM = `Matt at Forecourt <${CONTACT_EMAIL}>`;
 export const EMAIL_REPLY_TO = CONTACT_EMAIL;
@@ -123,7 +123,7 @@ ${rows}
 function header(eyebrow: string) {
   return `<tr><td class="px" style="padding:8px 32px 20px;">
   <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-    <td valign="middle"><img src="${LOGO}" width="32" height="32" alt="" style="display:block;border:0;width:32px;height:32px;border-radius:7px;"></td>
+    <td valign="middle"><img src="${LOGO}" width="48" height="48" alt="" style="display:block;border:0;width:48px;height:48px;border-radius:10px;"></td>
     <td valign="middle" style="padding-left:10px;font-family:${SANS};font-size:16px;font-weight:600;color:${C.fg};">Forecourt</td>
     <td valign="middle" style="padding-left:12px;font-family:${MONO};font-size:11px;letter-spacing:0.14em;text-transform:uppercase;color:${C.subtle};">${esc(eyebrow)}</td>
   </tr></table>

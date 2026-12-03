@@ -17,16 +17,16 @@ export const SITE = {
 } as const;
 
 /**
- * Link-preview (Open Graph) card. A dated filename so iMessage, WhatsApp and
+ * Link-preview (Open Graph) card. A new filename so iMessage, WhatsApp and
  * LinkedIn fetch it fresh instead of reusing a cached /og.jpg. Keep this in
  * step with "image" and "imageAlt" in src/lib/og/site.json, which is what the
  * platform head injector actually serves on the live site.
  */
 export const OG_IMAGE = {
-  url: `${SITE.url}/og-2026-10.jpg`,
+  url: `${SITE.url}/social-share-1200x630.png`,
   width: "1200",
   height: "630",
-  alt: "Forecourt: the screen on the sales desk, beside your CRM",
+  alt: "Forecourt",
 } as const;
 
 /** og:image + size + alt, and the matching twitter:image tags. */

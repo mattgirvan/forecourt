@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { Mark } from "@/components/mark";
+import { Lockup } from "@/components/mark";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getSb, consumeAuthFromUrl, magicRedirect, supabaseReady } from "@/lib/sb";
@@ -16,7 +16,6 @@ import {
 import { useSignInOptions } from "@/lib/auth/use-signin-options";
 import { whoAmI } from "@/lib/server/portal";
 import { pageHead } from "@/lib/seo";
-import { SITE } from "@/lib/site";
 
 export const Route = createFileRoute("/login")({
   head: () =>
@@ -191,9 +190,8 @@ function Login() {
     <main className="fc-signin grid min-h-dvh place-items-center px-4 py-10 text-fg">
       <div className="w-full max-w-[400px]">
         <div className="fc-signin-card" data-testid="signin-card">
-          <Link to="/" className="mx-auto flex min-h-11 w-fit items-center gap-3 text-fg">
-            <Mark />
-            <span className="text-xl font-semibold tracking-tight">{SITE.name}</span>
+          <Link to="/" className="mx-auto flex min-h-12 w-fit items-center text-fg">
+            <Lockup />
           </Link>
           <div className="mt-5 text-center">
             <h1 className="text-3xl font-semibold tracking-tight">
