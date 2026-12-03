@@ -87,3 +87,23 @@ Stripe webhook (optional, return-URL confirm still works): `https://www.forecour
 Needs `STRIPE_WEBHOOK_SECRET` and `SUPABASE_SERVICE_ROLE_KEY` on Vercel. Do not put the service-role key in `VITE_` vars.
 
 Do not paste Aberdeen keys here.
+
+## Auth email templates (paste by hand)
+
+Paste these into the Forecourt project's Authentication, Emails. Do not paste them into any other project. Leave each subject unchanged unless a later note says otherwise. Magic link is `magic-link.html` and Confirm signup is `confirm-signup.html` (see step 4).
+
+| Dashboard template | File | Subject | Variables |
+| --- | --- | --- | --- |
+| Invite user | `invite-user.html` | You’ve been invited | `{{ .ConfirmationURL }}` |
+| Change email address | `change-email.html` | Confirm your new email address | `{{ .NewEmail }}`, `{{ .ConfirmationURL }}` |
+| Reset password | `reset-password.html` | Reset your password | `{{ .ConfirmationURL }}` |
+| Reauthentication | `reauthentication.html` | `{{ .Token }}` is your verification code | `{{ .Token }}` |
+| Password changed | `password-changed.html` | Your password was changed | (none) |
+| Email address changed | `email-changed.html` | Your email address was changed | `{{ .OldEmail }}`, `{{ .Email }}` |
+| Phone number changed | `phone-changed.html` | Your phone number was changed | `{{ .OldPhone }}`, `{{ .Phone }}` |
+| Sign-in method linked | `identity-linked.html` | A new sign-in method was linked to your account | `{{ .Provider }}`, `{{ .Email }}` |
+| Sign-in method removed | `identity-unlinked.html` | A sign-in method was removed from your account | `{{ .Provider }}`, `{{ .Email }}` |
+| MFA method added | `mfa-added.html` | A new verification method was added to your account | `{{ .FactorType }}` |
+| MFA method removed | `mfa-removed.html` | A verification method was removed from your account | `{{ .FactorType }}` |
+
+Subjects are recorded as they stand on the dashboard today.
