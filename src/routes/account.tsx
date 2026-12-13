@@ -527,7 +527,7 @@ function AccountInner() {
                     : "border-line bg-bg hover:border-line-strong",
                 )}
               >
-                <div className="text-[11px] font-medium uppercase tracking-[0.14em] text-subtle">
+                <div className="text-[11px] font-medium uppercase tracking-[0.06em] text-subtle">
                   {p.tag}
                 </div>
                 <div className="mt-1 text-lg font-semibold tracking-tight">{p.name}</div>

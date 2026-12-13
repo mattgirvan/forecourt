@@ -131,7 +131,7 @@ export function CustomerTable({
     <>
       <div className="mt-6 hidden overflow-hidden rounded-[1.75rem] border border-line md:block">
         <table className="w-full text-left text-sm">
-          <thead className="bg-elevated text-[11px] uppercase tracking-[0.12em] text-subtle">
+          <thead className="bg-elevated text-[11px] uppercase tracking-[0.06em] text-subtle">
             <tr>
               <th className="px-4 py-3 font-medium">Dealership</th>
               <th className="px-4 py-3 font-medium">Package</th>

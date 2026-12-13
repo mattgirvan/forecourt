@@ -24,7 +24,7 @@ function timeUk(iso: string) {
 function Money({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className={cn("rounded-2xl border px-4 py-3", strong ? "border-line-strong bg-elevated" : "border-line")}>
-      <div className="text-[11px] uppercase tracking-[0.12em] text-subtle">{label}</div>
+      <div className="text-[11px] uppercase tracking-[0.06em] text-subtle">{label}</div>
       <div className={cn("mt-1 text-xl font-semibold tracking-tight", strong && "text-fg")}>{value}</div>
     </div>
   );

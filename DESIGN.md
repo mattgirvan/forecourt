@@ -42,6 +42,53 @@ colors:
   # Desk and showcase mock-ups embedded in marketing pages (.desk-shell)
   desk-shell-bg: "#0b0f14"
   desk-emerald: "#4ba82e"
+  # Home scenes and desk mock-ups: tones used inside the product scenes
+  scene-green-bright: "#83dc67"
+  scene-green-soft: "#a8ec8c"
+  scene-green-mint: "#c5f0b0"
+  scene-green-pale: "#b7ef9c"
+  scene-green-ink-light: "#f3fff0"
+  scene-green-done: "#93d97d"
+  scene-green-toggle: "#3fae6a"
+  scene-amber-soft: "#f3c87a"
+  scene-amber-pale: "#f3d9a8"
+  scene-amber-text: "#f2c983"
+  scene-amber-wash: "rgba(185, 139, 78, 0.14)"
+  scene-amber-wash-border: "rgba(185, 139, 78, 0.35)"
+  scene-blue-disc: "#4c7ed8"
+  scene-slate: "#222b35"
+  scene-slate-2: "#2b3a4c"
+  scene-card-dark: "#10161d"
+  scene-error-text: "#f3b4b4"
+  scene-error-wash: "rgba(220, 80, 80, 0.14)"
+  scene-signin-glow: "rgba(60, 110, 160, 0.25)"
+  scene-preview-indigo: "#4f5bd5"
+  # Desk mock-up tints and glows (.desk-shell)
+  tint-blue: "#5b8ec8"
+  tint-purple: "#9b6fc4"
+  tint-rose: "#c46b84"
+  desk-orb-blue: "rgba(90, 110, 220, 0.22)"
+  desk-orb-purple: "rgba(155, 111, 196, 0.22)"
+  # Shadow and overlay blacks (opacity steps in use)
+  black: "#000000"
+  black-15: "rgba(0, 0, 0, 0.15)"
+  black-22: "rgba(0, 0, 0, 0.22)"
+  black-35: "rgba(0, 0, 0, 0.35)"
+  black-40: "rgba(0, 0, 0, 0.4)"
+  black-45: "rgba(0, 0, 0, 0.45)"
+  black-50: "rgba(0, 0, 0, 0.5)"
+  black-55: "rgba(0, 0, 0, 0.55)"
+  black-60: "rgba(0, 0, 0, 0.6)"
+  black-70: "rgba(0, 0, 0, 0.7)"
+  black-80: "rgba(0, 0, 0, 0.8)"
+  # Legal pages fallback and the sign-in popup page
+  legal-muted-fallback: "#8b8e89"
+  popup-text: "#a1a1aa"
+  # Emails (src/emails/layout.tsx; light card on #f2f2ee)
+  email-body-text: "#4a4d48"
+  email-divider: "#e3e3dd"
+  email-tag-bg: "#e6efe1"
+  email-tag-ink: "#2f6b1d"
   # Logo and brand assets
   logo-amber-on-dark: "#d9a24b"
   logo-amber-on-light: "#b87510"
@@ -152,13 +199,13 @@ typography:
     fontSize: 11px
     fontWeight: 500
     lineHeight: 1.3
-    letterSpacing: 0.14em
+    letterSpacing: 0.06em
   badge-mono:
     fontFamily: "IBM Plex Mono", ui-monospace, Menlo, monospace
     fontSize: 10px
     fontWeight: 500
     lineHeight: 1.3
-    letterSpacing: 0.12em
+    letterSpacing: 0.06em
   app-hero:
     fontFamily: Inter, system-ui, sans-serif
     fontSize: 34px
@@ -194,7 +241,68 @@ typography:
     fontSize: 11px
     fontWeight: 500
     lineHeight: 1.3
-    letterSpacing: 0.12em
+    letterSpacing: 0.06em
+
+  scene-stat:
+    fontFamily: Inter, system-ui, sans-serif
+    fontSize: 17px
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: 0
+  scene-stat-mono:
+    fontFamily: "IBM Plex Mono", ui-monospace, Menlo, monospace
+    fontSize: 19px
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: 0
+  scene-figure:
+    fontFamily: Inter, system-ui, sans-serif
+    fontSize: 22px
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: 0
+  app-figure:
+    fontFamily: Inter, system-ui, sans-serif
+    fontSize: 1.35rem
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: 0
+  app-tracker-title:
+    fontFamily: Inter, system-ui, sans-serif
+    fontSize: 1.05rem
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: 0
+  hiw-title:
+    fontFamily: Inter, system-ui, sans-serif
+    fontSize: 1.75rem
+    fontWeight: 600
+    lineHeight: 1.15
+    letterSpacing: -0.02em
+  hiw-display:
+    fontFamily: Inter, system-ui, sans-serif
+    fontSize: 2.5rem
+    fontWeight: 600
+    lineHeight: 1.1
+    letterSpacing: -0.025em
+  email-body:
+    fontFamily: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 1.6
+    letterSpacing: 0
+  email-wordmark:
+    fontFamily: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif
+    fontSize: 17px
+    fontWeight: 700
+    lineHeight: 1.3
+    letterSpacing: 0
+  email-outlook-button:
+    fontFamily: Arial, sans-serif
+    fontSize: 16px
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: 0
 
 rounded:
   xs: 10px
@@ -210,6 +318,18 @@ rounded:
   app-md: 14px
   app-lg: 20px
   app-xl: 26px
+  # Smaller corners in use (chips, tags, mock-up pieces, emails)
+  r-2: 2px
+  r-3: 3px
+  r-4: 4px
+  r-6: 6px
+  r-8: 8px
+  r-9: 9px
+  r-11: 11px
+  r-12: 12px
+  r-13: 13px
+  r-18: 18px
+  r-22: 22px
 
 spacing:
   xxs: 4px
@@ -523,6 +643,16 @@ The `.desk-shell` frame uses background #0b0f14, text #ffffff, dim #c3cbd1, fain
 | `{colors.logo-bg-dark}` | #0a0b0a | Dark background |
 | `{colors.logo-bg-light}` | #f2f2ee | Light background and light tile |
 
+### Other colours in the code (observed)
+
+These are real values in the stylesheet, scenes and emails. They sit in the front matter so the design check knows about them. None of them is a new brand colour.
+
+- **Scene tones** (`scene-*`): greens, ambers, blues and slates used inside the home page product scenes and the desk mock-up, for chips, counts, the quote dialog and the sign-in glow. They stay inside the scenes.
+- **Tints** (`tint-blue`, `tint-purple`, `tint-rose`): the desk mock-up colour tags, always mixed at about 32% over the dark frame. `desk-orb-*` are the soft glows behind it.
+- **Shadow and overlay blacks** (`black-*`): the opacity steps used for drop shadows, dimmed backdrops behind sheets and dialogs, and field wells. Pick the nearest existing step instead of adding a new one.
+- **Email neutrals** (`email-*`): body text #4a4d48, divider #e3e3dd, and the green plan tag (#e6efe1 fill, #2f6b1d text) on the light email card.
+- **Pay band colours** (home sales tracker scene): each pay row shows its band colour as a small dot beside the title, plus the bar, marker and chips. It is no longer a left edge stripe.
+
 ### Amber: three close values (observed, needs a decision)
 
 The brand amber is #d9a24b on the logo, marketing CTAs, emails and the desk mock-ups. The signed-in app uses #e3a94f. **Recommendation:** treat #d9a24b as the brand amber everywhere outside the app, and leave the app on #e3a94f until Matt decides whether to align them. Do not introduce any other amber.
@@ -532,7 +662,7 @@ The brand amber is #d9a24b on the logo, marketing CTAs, emails and the desk mock
 ### Font families (observed)
 
 - **Inter**, weights 400, 500, 600 and 700, loaded from Google Fonts with `display=swap`. Used for all UI and marketing text (`--font-desk` and `--font-display` are both Inter). Fallback `system-ui, sans-serif`.
-- **IBM Plex Mono**, weights 400 and 500. Used only for small uppercase labels and badges (`font-mono`, 10 to 11px, tracking 0.12em).
+- **IBM Plex Mono**, weights 400 and 500. Used only for small uppercase labels and badges (`font-mono`, 10 to 11px, tracking 0.06em).
 - **Inter Tight Bold** is the wordmark face, but it is converted to outlines inside the logo SVGs. Never set live text in Inter Tight.
 - Emails use the system stack (`-apple-system, Segoe UI, Roboto, Helvetica, Arial`).
 
@@ -556,8 +686,8 @@ The brand amber is #d9a24b on the logo, marketing CTAs, emails and the desk mock
 | `{typography.nav}` | 13px | 400 | 1.2 | 0 | Nav links, footer links |
 | `{typography.caption}` | 11px | 400 | relaxed | 0 | Legal fine print |
 | `{typography.button}` | 14px | 500 (600 on amber CTAs) | 1.2 | 0 | Button labels |
-| `{typography.label}` | 11px | 500 | default | 0.14em, uppercase | Form labels |
-| `{typography.badge-mono}` | 10px | 500 | default | 0.12em, uppercase, mono | Badges |
+| `{typography.label}` | 11px | 500 | default | 0.06em, uppercase | Form labels |
+| `{typography.badge-mono}` | 10px | 500 | default | 0.06em, uppercase, mono | Badges |
 
 "default" line height means the Tailwind default for that size (about 1.1 for 36 to 48px, 1.2 for 30px, 1.33 for 24px).
 
@@ -570,9 +700,16 @@ The brand amber is #d9a24b on the logo, marketing CTAs, emails and the desk mock
 | `{typography.app-h2}` | 18px | App section heading |
 | `{typography.app-body}` | 14px | App body (base size of `.fc-app`) |
 | `{typography.app-small}` | 12.5px | Row sub lines, hints |
-| `{typography.app-micro}` | 11px | Section eyebrows, uppercase, tracking 0.12em |
+| `{typography.app-micro}` | 11px | Section eyebrows, uppercase, tracking 0.06em |
 
 Other app sizes in use: stat numbers 30px bold, ticket title 22px weight 650, big price 2.25rem weight 650, section card title 15px weight 600.
+
+### Other sizes and fonts in the code (observed)
+
+- 17px, 19px and 22px appear in the home scenes for stats and figures (`scene-stat`, `scene-stat-mono`, `scene-figure`). 1.35rem and 1.05rem appear on account figures and the migration tracker. 1.75rem and 2.5rem appear in the how it works cards.
+- Emails use the system stack and, for the Outlook-only button, Arial. They do not load web fonts.
+- Pay band chip thresholds in the sales tracker scene are 11px, the same as the rate line above them. Nothing in the product is set below 11px except two tiny tags: the month end tag (9px) and one menu item. These are known gaps.
+- Small uppercase labels use 0.06em tracking, not wider.
 
 ### Principles
 
@@ -620,6 +757,9 @@ Marketing pages are centred and roomy, with large vertical gaps between sections
 
 ### Radius (observed)
 
+Smaller corners also appear on chips, tags and mock-up pieces: 2, 3, 4, 6, 8, 9, 11, 12, 13, 18 and 22px (`rounded.r-*`). Emails use 8px on the button, 10px on tiles, 12px on the card and 999px on tags.
+
+
 | Token | Value | Use |
 |---|---|---|
 | `{rounded.xs}` | 10px | Theme token; small items |
@@ -638,7 +778,7 @@ Rule of thumb: on marketing pages, pressable things are pills and containers are
 
 ### Buttons (observed, `src/components/ui/button.tsx`)
 
-Base: inline flex, pill, `text-sm` (14px) weight 500, gap 8px, transition of opacity and transform 150ms with ease `cubic-bezier(0.2, 0.8, 0.3, 1.4)`, press scales to 0.96, disabled opacity 40% with no pointer events, focus-visible ring 2px accent at 50%.
+Base: inline flex, pill, `text-sm` (14px) weight 500, gap 8px, transition of opacity and transform 150ms with ease `cubic-bezier(0.2, 0.8, 0.2, 1)`, press scales to 0.96, disabled opacity 40% with no pointer events, focus-visible ring 2px accent at 50%.
 
 | Variant | Look | Use |
 |---|---|---|
@@ -656,7 +796,7 @@ Sizes: default 44px tall with 20px side padding; `sm` 36px with 12px padding and
 - **Text input** (`ui/input.tsx`): 44px tall, pill, 1px `{colors.line}` border, `{colors.elevated}` fill, 16px side padding, 16px text on phones and 14px from sm, placeholder `{colors.subtle}`. Focus: border `{colors.line-strong}` and 2px ring accent at 30%.
 - **Contact form fields**: same colours, but `rounded-2xl` (16px), 44px tall. The message box is a 16px rounded text area with 12px vertical padding. Fields sit in a card (`{colors.surface}`, 28px radius, padding 28 to 36px) in a 2 column grid from sm. Labels are visible above fields, with an optional hint in `{colors.subtle}` 11px. Errors show in `{colors.bad}`.
 - **Newsletter form**: pill email input on `{colors.bg}` with a pill amber "Sign up" button, a required consent checkbox (20px) with 13px muted label, and a polite live status note.
-- **Labels** (`ui/label.tsx`): 11px, weight 500, uppercase, tracking 0.14em, `{colors.muted}`.
+- **Labels** (`ui/label.tsx`): 11px, weight 500, uppercase, tracking 0.06em, `{colors.muted}`.
 - **App fields** (`.fc-field`): 44px tall, 10px radius, black 22% fill, 1px row border, 14px text, label 12.5px dim.
 - Inputs on phones are at least 16px where iOS would otherwise zoom; pinch zoom stays on.
 
@@ -680,12 +820,12 @@ Sizes: default 44px tall with 20px side padding; `sm` 36px with 12px padding and
 ### Tables (observed)
 
 - **CRM comparison table** (home): inside a 28px rounded card with hairline and soft shadow, scrollable vertically up to 70vh, sticky header. Header cells 12 to 13px muted on `{colors.elevated}`; the "+ Forecourt" header is amber #d9a24b with #0a0b0a text. Alternate rows `{colors.bg-2}` at 60%. Yes and no marks are 24 to 28px circles: ok at 25% with ok text, bad at 25% with bad text, each with an aria-label.
-- **App tables**: tickets show as cards on phones and a table from 768px. The roles grid has 44px rows, 11px uppercase headers, and sticky first column on phones. Desk overview table: 12.5px body, 10px uppercase headers with 0.12em tracking.
+- **App tables**: tickets show as cards on phones and a table from 768px. The roles grid has 44px rows, 11px uppercase headers, and sticky first column on phones. Desk overview table: 12.5px body, 10px uppercase headers with 0.06em tracking.
 - **Recommendation**: new marketing tables follow the comparison table (hairline rows, muted header, tabular numbers, card frame).
 
 ### Badges and chips (observed)
 
-- **Badge** (`ui/badge.tsx`): pill, mono 10px uppercase, tracking 0.12em, padding 2px 8px. Tones: neutral (`{colors.elevated}` fill, muted text), ok, warn, bad (each colour at 15% fill with the colour as text).
+- **Badge** (`ui/badge.tsx`): pill, mono 10px uppercase, tracking 0.06em, padding 2px 8px. Tones: neutral (`{colors.elevated}` fill, muted text), ok, warn, bad (each colour at 15% fill with the colour as text).
 - **Chip** (`ui/chip.tsx`, app): one status chip, 24px tall pill, 12px weight 600, tabular numbers. Neutral: white 10% fill, dim text. Action: amber fill, amber ink, only where someone must act now. Live: green tint with a 6px green dot, for Live, Paid and done. Progress: grey with a small ring dot, for work under way. A chip with no text renders nothing.
 - **Pill row** (app): one line of pill filters or tabs, never wrapping, scrolls sideways with edge fades, 44px tall pills, selected pill white with dark text (a white pill slides between options), arrow keys move the selection.
 
@@ -706,7 +846,7 @@ Marketing pages only. Fixed bottom right, 52px circle on phones, pill with "Chat
 
 Observed:
 
-- **Easing**: the house ease is `cubic-bezier(0.22, 1, 0.36, 1)` (`--fc-ease`). Press uses `cubic-bezier(0.2, 0.8, 0.3, 1.4)`.
+- **Easing**: the house ease is `cubic-bezier(0.22, 1, 0.36, 1)` (`--fc-ease`). Press uses a calm ease-out, `cubic-bezier(0.2, 0.8, 0.2, 1)`, with no overshoot.
 - **Hero entrance** (`.rise`): fade and rise 18px, 700ms, staggered 90ms apart.
 - **Scroll reveal** (`.reveal`): from opacity 0, 32px down, scale 0.985 and blur 10px, to rest over 800ms, triggered at 12% visible. Cards in a grid stagger by 70 to 90ms.
 - **Hero image** (`.hero-still`): slow settle from scale 1.08 over 18s.

@@ -46,7 +46,7 @@ export function BrandPackPreview({
             </div>
             <div>
               <div className="text-sm font-semibold text-white">{pack.name || "Your dealership"}</div>
-              <div className="text-[11px] uppercase tracking-[0.14em]" style={{ color: accent }}>
+              <div className="text-[11px] uppercase tracking-[0.06em]" style={{ color: accent }}>
                 {word}
               </div>
             </div>

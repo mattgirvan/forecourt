@@ -694,7 +694,7 @@
 .overview-table th {
   text-align: left;
   font-size: 10px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--shell-text-faint);
   font-weight: 600;
@@ -1843,23 +1843,13 @@
   align-items: center;
   gap: 10px;
   overflow: hidden;
-  padding: 11px 16px 11px 19px;
+  padding: 11px 16px;
   border-radius: 16px;
   border: 1px solid var(--tile-border);
   background: var(--tile-bg);
   transition:
     background 360ms ease,
     border-color 360ms ease;
-}
-.scene-tile::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: var(--tile-fg);
-  transition: background 360ms ease;
 }
 .scene-tile.is-green {
   --tile-bg: var(--wash-emerald-bg);
@@ -1952,7 +1942,6 @@
   .scene-quote-finance,
   .scene-month-label,
   .scene-tile,
-  .scene-tile::before,
   .scene-tile-icon,
   .scene-tile-sub,
   .scene-bar > span {
@@ -1968,20 +1957,10 @@
   --pay-accent: var(--emerald);
   --pay-ink: #102008;
   position: relative;
-  padding: 8px 10px 8px 12px;
+  padding: 8px 10px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.08);
-}
-.scene-pay-row::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 0 2px 2px 0;
-  background: var(--pay-accent);
 }
 .scene-pay-row.is-volume {
   --pay-accent: #7ad45a;
@@ -2007,10 +1986,22 @@
   gap: 8px;
 }
 .scene-pay-row-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   min-width: 0;
   font-size: 13px;
   font-weight: 600;
   color: var(--shell-text);
+}
+/* Pay band colour: a small dot beside the title (was a left edge stripe). */
+.scene-pay-row-title::before {
+  content: "";
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--pay-accent);
 }
 .scene-pay-row-amt {
   flex-shrink: 0;
@@ -2106,7 +2097,7 @@
 }
 .scene-pay-chip-thr {
   margin-top: 1px;
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.2;
   letter-spacing: 0.01em;
 }
@@ -2133,7 +2124,8 @@
     font-size: 10px;
   }
   .scene-pay-chip-thr {
-    font-size: 9px;
+    font-size: 11px;
+    letter-spacing: -0.02em;
   }
   .scene-pay-chips {
     gap: 3px;
@@ -2149,7 +2141,7 @@
     padding: 10px 12px 12px;
   }
   .scene-pay-row {
-    padding: 6px 8px 6px 11px;
+    padding: 6px 8px;
   }
   .scene-pay-row + .scene-pay-row {
     margin-top: 6px;
@@ -2235,7 +2227,7 @@
   --fc-t-micro: 11px;
   --fc-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --fc-m-surface: 360ms var(--fc-ease);
-  --fc-m-press: 150ms cubic-bezier(0.2, 0.8, 0.3, 1.4);
+  --fc-m-press: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Mobile bottom bar: height and the gap between it and the screen edge. */
   --fc-bnav-h: 64px;
   --fc-bnav-gap: 10px;
@@ -2757,7 +2749,7 @@
 }
 .fc-section-eyebrow {
   font-size: var(--fc-t-micro);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--fc-text-faint);
 }

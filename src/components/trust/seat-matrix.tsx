@@ -46,7 +46,7 @@ export function SeatMatrix({
           <col className="w-[4.5rem] sm:w-auto" />
         </colgroup>
         <thead>
-          <tr className="border-b border-line text-[11px] uppercase tracking-[0.12em] text-subtle">
+          <tr className="border-b border-line text-[11px] uppercase tracking-[0.06em] text-subtle">
             <th scope="col" className="py-2 pr-2 font-medium sm:pr-3">
               Role
             </th>

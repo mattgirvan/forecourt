@@ -104,7 +104,7 @@ export function DealerPortal({
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--fc-text-faint)]">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--fc-text-faint)]">
         Your account
       </p>
       <h1 className="mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -350,7 +350,7 @@ function Overview({
             </Button>
           }
         >
-          <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--fc-text-faint)]">
+          <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--fc-text-faint)]">
             {PLANS[plan].name}
           </div>
           <div className="mt-1">
@@ -669,7 +669,7 @@ export function Notes({
         {rows.length === 0 && <li className="text-sm text-muted">None yet.</li>}
         {rows.map((n) => (
           <li key={n.id} className="border-b border-line py-3">
-            <div className="flex justify-between gap-3 text-[11px] uppercase tracking-[0.12em] text-subtle">
+            <div className="flex justify-between gap-3 text-[11px] uppercase tracking-[0.06em] text-subtle">
               <span>
                 {n.visibility === "internal" ? "Internal" : "Shared"} · {n.author_email}
               </span>
