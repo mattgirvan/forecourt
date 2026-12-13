@@ -369,7 +369,7 @@ const LOC_STYLE: Record<Loc, { bg: string; fg: string }> = {
   "Prep Carpark": { bg: "rgba(34,211,238,0.18)", fg: "#7ee8f6" },
   "Forecourt 1st Row": { bg: "rgba(129,140,248,0.24)", fg: "#c7d2fe" },
   Showroom: { bg: "rgba(75,168,46,0.28)", fg: "#a8ec8c" },
-  "Not set": { bg: "rgba(250,204,21,0.2)", fg: "#fde047" },
+  "Not set": { bg: "color-mix(in srgb, var(--color-amber) 22%, transparent)", fg: "var(--color-amber-soft)" },
 };
 
 const MENU_LOCS: Loc[] = ["Bodyshop", "Workshop", "Prep Carpark", "Forecourt 1st Row", "Showroom"];
@@ -690,12 +690,12 @@ function CustomerScene() {
             <div className="scene-compact-hide mb-4 text-sm text-[#9FB0A6]">Timiano Green</div>
             <div
               className="scene-short-hide flex items-center gap-3.5 rounded-[14px] px-4 py-2.5 sm:py-3"
-              style={{ background: "rgba(185,139,78,0.14)", border: "1px solid rgba(185,139,78,0.35)" }}
+              style={{ background: "var(--color-amber-wash)", border: "1px solid var(--color-amber-line)" }}
             >
-              <Calendar size={22} color="var(--brass)" className="shrink-0" />
+              <Calendar size={22} color="var(--color-amber)" className="shrink-0" />
               <div>
                 <div className="text-[15px] font-semibold">9 Nov to 20 Nov</div>
-                <div className="font-mono text-xs" style={{ color: "var(--brass-tint)" }}>
+                <div className="font-mono text-xs" style={{ color: "var(--color-amber-soft)" }}>
                   Estimated arrival: exact date to follow
                 </div>
               </div>
@@ -1032,13 +1032,13 @@ function ChaseScene() {
 /* ------------------------------------------------------------------ */
 
 const QUOTE_BRIEF =
-  "Family of four and a spaniel. Wants an SUV, around £350 a month. Likes the Škoda Kodiaq and the Ford Kuga.";
+  "Family of four and a spaniel. Wants an SUV, around £350 a month. Likes a big 7 seat SUV and the Ford Kuga.";
 const QUOTE_HEADLINE = "Room for four, the dog and the weekend bags.";
 
 /** Rows the fill seeds: two named in the brief, one picked from stock. Finance is never filled. */
 const QUOTE_CARS = [
   {
-    name: "Škoda Kodiaq SE L 1.5 TSI",
+    name: "7 seat SUV SE L 1.5 petrol",
     engine: "Automatic, 7 seats",
     tagline: "Seven seats, room for the dog.",
     monthly: "£367",
@@ -1539,7 +1539,7 @@ type TransitStatus = "Ordered" | "At port" | "On the lorry" | "In stock";
 
 const TRANSIT: { model: string; trim: string; reg: string; status: TransitStatus; eta: string; target?: boolean }[] = [
   { model: "Vauxhall Corsa", trim: "Griffin", reg: "KM74 DMP", status: "On the lorry", eta: "Due Thu" },
-  { model: "Škoda Octavia Estate", trim: "SE L", reg: "DY25 DMR", status: "At port", eta: "Lorry booked", target: true },
+  { model: "Family estate", trim: "SE L", reg: "DY25 DMR", status: "At port", eta: "Lorry booked", target: true },
   { model: "Hyundai Kona", trim: "Electric", reg: "HN75 DMS", status: "At port", eta: "Waiting for lorry" },
   { model: "BMW X5", trim: "xDrive30d", reg: "PE24 DMT", status: "Ordered", eta: "Build week 48" },
 ];
