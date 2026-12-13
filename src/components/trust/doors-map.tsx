@@ -56,7 +56,7 @@ export function DoorsMap({
                 ) : null}
               </div>
               <p className="mt-2 text-sm leading-relaxed text-muted">{d.line}</p>
-              <p className="mt-3 text-[11px] uppercase tracking-[0.12em] text-subtle">For {d.for}</p>
+              <p className="mt-3 text-[11px] uppercase tracking-[0.06em] text-subtle">For {d.for}</p>
             </>
           );
           const cls = cn(

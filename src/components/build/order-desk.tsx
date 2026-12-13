@@ -126,7 +126,7 @@ export function StageRail({
             >
               <div
                 className={cn(
-                  "text-[11px] uppercase tracking-[0.12em]",
+                  "text-[11px] uppercase tracking-[0.06em]",
                   on ? "opacity-70" : "text-subtle",
                 )}
               >

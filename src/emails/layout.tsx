@@ -71,7 +71,7 @@ function Tile({ title, text }: { title: string; text: string }) {
         <tr>
           <td
             className="fc-tile"
-            style={{ background: C.tile, borderRadius: "10px", borderLeft: `3px solid ${C.rule}`, padding: "16px 16px 16px 15px", verticalAlign: "top" }}
+            style={{ background: C.tile, borderRadius: "10px", padding: "16px", verticalAlign: "top" }}
           >
             <p style={{ margin: "0 0 6px", fontFamily: FONT, fontSize: "16px", lineHeight: "22px", fontWeight: 700, color: C.text }}>{title}</p>
             <p style={{ margin: 0, fontFamily: FONT, fontSize: "14px", lineHeight: "21px", color: C.muted }}>{text}</p>
@@ -169,7 +169,7 @@ function Plans({ items }: { items: { name: string; tag: string; sub: string; lin
         <table key={p.name} role="presentation" width="100%" cellPadding={0} cellSpacing={0} style={{ margin: "0 0 12px", borderCollapse: "separate" }}>
           <tbody>
             <tr>
-              <td style={{ background: C.tile, borderRadius: "10px", borderLeft: `3px solid ${C.rule}`, padding: "18px 18px 16px 17px" }}>
+              <td style={{ background: C.tile, borderRadius: "10px", padding: "18px 18px 16px" }}>
                 <table role="presentation" cellPadding={0} cellSpacing={0}>
                   <tbody>
                     <tr>

@@ -44,11 +44,11 @@ function TrustPage() {
             </p>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl border border-line bg-elevated/50 px-4 py-3 text-sm">
-                <div className="text-[11px] uppercase tracking-[0.12em] text-subtle">Dealer A</div>
+                <div className="text-[11px] uppercase tracking-[0.06em] text-subtle">Dealer A</div>
                 <div className="mt-1 font-medium">Own database</div>
               </div>
               <div className="rounded-2xl border border-line bg-elevated/50 px-4 py-3 text-sm">
-                <div className="text-[11px] uppercase tracking-[0.12em] text-subtle">Dealer B</div>
+                <div className="text-[11px] uppercase tracking-[0.06em] text-subtle">Dealer B</div>
                 <div className="mt-1 font-medium">Own database</div>
               </div>
             </div>

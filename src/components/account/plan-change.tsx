@@ -264,7 +264,7 @@ export function PlanChangeView({
                 data-testid={`plan-card-${p}`}
               >
                 <span className="flex items-start justify-between gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--fc-text-faint)]">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--fc-text-faint)]">
                     {LABEL[p]}
                   </span>
                   {current ? (

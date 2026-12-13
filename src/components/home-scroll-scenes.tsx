@@ -288,7 +288,7 @@ function TeamScene() {
               <UserPlus size={13} /> Invite
             </span>
           </div>
-          <div className="grid grid-cols-[1fr_auto] px-4 pt-3 pb-1 text-[10px] font-semibold tracking-[0.12em] text-[var(--shell-text-faint)] uppercase sm:px-5">
+          <div className="grid grid-cols-[1fr_auto] px-4 pt-3 pb-1 text-[10px] font-semibold tracking-[0.06em] text-[var(--shell-text-faint)] uppercase sm:px-5">
             <span>Name</span>
             <span className="w-[124px] sm:w-[140px]">Role</span>
           </div>
@@ -672,9 +672,9 @@ function CustomerScene() {
           <div className="scene-compact-hide mb-2.5 text-lg font-medium">Welcome back, Jamie</div>
           <div className="shell-glass customer-header-card scene-compact-pad mb-3 rounded-[24px] p-5 sm:mb-4 sm:p-7">
             <div className="mb-1.5 flex flex-wrap items-start justify-between gap-2">
-              <div className="shell-eyebrow font-mono text-xs tracking-widest">ORD-2071, Finance, New</div>
+              <div className="shell-eyebrow font-mono text-xs tracking-[0.06em]">ORD-2071, Finance, New</div>
               <div
-                className="rounded-[9px] px-2.5 py-0.5 font-mono text-xs font-bold tracking-widest"
+                className="rounded-[9px] px-2.5 py-0.5 font-mono text-xs font-bold tracking-[0.06em]"
                 style={{ background: "var(--shell-accent)", color: "var(--shell-accent-ink)" }}
               >
                 LN75 DMG

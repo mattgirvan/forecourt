@@ -90,7 +90,7 @@ export function AfterYouPaySteps({
               <div className="flex flex-wrap items-baseline gap-x-2">
                 <span className="text-sm font-medium">{s.title}</span>
                 {status === "now" ? (
-                  <span className="rounded-full bg-[#d9a24b] px-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#0a0b0a]">
+                  <span className="rounded-full bg-[#d9a24b] px-2 font-mono text-[11px] uppercase tracking-[0.06em] text-[#0a0b0a]">
                     Now
                   </span>
                 ) : null}
@@ -112,7 +112,7 @@ export function AfterYouPayStrip({ className, primary }: { className?: string; p
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-xl">
           <p className="text-[13px] font-medium text-muted">After you pay</p>
-          <h3 className="mt-1 text-2xl font-semibold tracking-tight">What happens next</h3>
+          <h2 className="mt-1 text-2xl font-semibold tracking-tight">What happens next</h2>
           <p className="mt-2 text-[15px] leading-relaxed text-muted">
             Six steps from payment to live. We email you as each one moves, and you can always reply to a real person.
           </p>
