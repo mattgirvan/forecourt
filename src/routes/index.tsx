@@ -184,12 +184,12 @@ function Home() {
 
       <section className="mx-auto max-w-5xl px-4 py-20 sm:px-6 sm:py-28">
         <Reveal className="text-center">
-          <p className="text-[13px] font-medium text-muted">Why this isn’t DealerWeb</p>
+          <p className="text-[13px] font-medium text-muted">Why this isn’t your CRM</p>
           <h2 className="mx-auto mt-3 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
             You already have a system. This sits next to it.
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
-            DealerWeb, the DMS, the manufacturer portal: they hold the book. They were never built for the person standing next to the car. Forecourt pulls from what you already run, and keeps the floor moving.
+            Your CRM, the DMS, the manufacturer portal: they hold the book. They were never built for the person standing next to the car. Forecourt pulls from what you already run, and keeps the floor moving.
           </p>
         </Reveal>
         <div className="mt-12 grid gap-3 sm:grid-cols-2">
