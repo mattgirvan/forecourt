@@ -121,6 +121,17 @@ function Login() {
         setNotice(otpSendMessage(error));
         return;
       }
+      // Funnel: fire and forget. Failures are ignored and never delay sign-in.
+      try {
+        void fetch("/api/funnel/signup-started", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, anonSessionId: funnelAnonId() }),
+          keepalive: true,
+        }).catch(() => {});
+      } catch {
+        /* ignore */
+      }
       setSent(true);
       setNotice(null);
     } catch (err) {
@@ -335,6 +346,21 @@ function Login() {
       </div>
     </main>
   );
+}
+
+/** Random id for this browser, so a sign-up start can be tied to a later step. Not personal. */
+function funnelAnonId(): string | undefined {
+  try {
+    const key = "fc_funnel_id";
+    let id = window.localStorage.getItem(key);
+    if (!id) {
+      id = crypto.randomUUID().replace(/-/g, "");
+      window.localStorage.setItem(key, id);
+    }
+    return id;
+  } catch {
+    return undefined;
+  }
 }
 
 function KeyIcon() {

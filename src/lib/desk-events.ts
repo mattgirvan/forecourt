@@ -10,7 +10,9 @@ export const DESK_EVENT_WINDOW_SECONDS = 300;
 
 export type DeskEvent =
   | { event_id: string; kind: "site_added" | "site_removed" | "site_restored"; site: { code: string; name: string; status?: string }; actor?: string; at?: string }
-  | { event_id: string; kind: "staff_access_changed"; staff: { email: string; all_sites: boolean | null; sites: string[] }; actor?: string; at?: string };
+  | { event_id: string; kind: "staff_access_changed"; staff: { email: string; all_sites: boolean | null; sites: string[] }; actor?: string; at?: string }
+  /** First deal logged on this desk (desk 0008). Counted once per tenant, no email. */
+  | { event_id: string; kind: "first_deal_logged"; actor?: string; at?: string };
 
 export function signDeskBody(secret: string, timestamp: string, body: string): string {
   return `v1=${createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex")}`;
@@ -60,6 +62,7 @@ export function parseDeskEvent(raw: string): DeskEvent | null {
     const all = typeof s?.all_sites === "boolean" ? (s!.all_sites as boolean) : null;
     return { event_id, kind, staff: { email, all_sites: all, sites }, actor, at };
   }
+  if (kind === "first_deal_logged") return { event_id, kind, actor, at };
   return null;
 }
 
