@@ -69,7 +69,7 @@ export function NewsletterForm({ compact = false }: { compact?: boolean }) {
           disabled={busy}
           className="nl-btn cta-amber min-h-11 shrink-0 rounded-full border px-5 text-[15px] font-medium disabled:opacity-60"
         >
-          {busy ? "Sending" : "Sign up"}
+          {busy ? "Sending" : "Get product news"}
         </button>
       </div>
       <div aria-hidden="true" className="nl-hp">

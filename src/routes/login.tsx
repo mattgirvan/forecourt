@@ -206,14 +206,14 @@ function Login() {
           </Link>
           <div className="mt-5 text-center">
             <h1 className="text-3xl font-semibold tracking-tight">
-              {sent ? "Check your email" : "Sign in"}
+              {sent ? "Check your email" : "Sign in or get started"}
             </h1>
             <p className="mt-2 text-sm text-muted">
               {fromLink
                 ? "Signing you in…"
                 : sent
                   ? `We sent a code to ${email}. Type it here.`
-                  : "Use the email your dealership gave us. We will send a code to your email."}
+                  : "New or returning, enter your work email and we will send you a code. No password needed. Already with us? Use the same email as before."}
             </p>
           </div>
           <div className="mt-6 space-y-4">
