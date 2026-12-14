@@ -17,6 +17,14 @@ returning key_id;
 -- values ('https://forecourt.me/api/desk/events', ':key_id', ':secret')
 -- on conflict (id) do update set endpoint = excluded.endpoint, key_id = excluded.key_id, secret = excluded.secret;
 
+-- 2b. APP database, after desk migration 0009 and desk-links.sql (desk_url,
+--     desk_key). Where Forecourt sends the account page role switches ("See
+--     GP and margins"). The URL and publishable key are that desk's own, from
+--     its .env; neither is a secret. Then flip any switch on the account page
+--     (or flip it back) to send the current set.
+-- update public.desk_links set desk_url = 'https://<desk ref>.supabase.co', desk_key = '<desk publishable key>'
+-- where key_id = ':key_id';
+
 -- 3. Check (desk): add nothing, just look at the queue.
 -- select kind, site_code, email, sent_at, last_error from public.forecourt_events order by created_at desc limit 10;
 

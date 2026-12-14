@@ -13,3 +13,9 @@ create table if not exists public.desk_links (
 create index if not exists desk_links_tenant on public.desk_links (tenant_id);
 alter table public.desk_links enable row level security;
 revoke all on public.desk_links from public, anon, authenticated;
+
+-- GP privacy (desk 0009). Where to send the account page role switches: the
+-- desk's own Supabase URL and its publishable key (public, not a secret).
+-- Both nullable, so existing rows are untouched and nothing is sent until set.
+alter table public.desk_links add column if not exists desk_url text;
+alter table public.desk_links add column if not exists desk_key text;
