@@ -24,6 +24,8 @@ export type DeskEventDeps = {
   recordSite: (tenantId: number, code: string, name: string) => Promise<unknown>;
   note: (tenantId: number, title: string, body: string) => Promise<unknown>;
   nowSeconds?: number;
+  /** Funnel: record first_deal_logged for this tenant, once. */
+  recordFirstDeal?: (tenantId: number) => Promise<unknown>;
 };
 
 export type DeskEventResponse = { status: number; body: { ok: boolean; error?: string; kind?: string } };
@@ -39,6 +41,7 @@ export function buildDeskEmail(input: {
   at?: string | Date;
 }): AccountEvent {
   const e = input.event;
+  if (e.kind === "first_deal_logged") throw new Error("first_deal_logged sends no email");
   const key = deskEventKey(input.tenantId, input.keyId, e.event_id);
   const by = e.actor;
   if (e.kind === "staff_access_changed") {
@@ -66,6 +69,18 @@ export async function handleDeskEvent(
   if (!v.ok) return { status: 401, body: { ok: false, error: v.reason } };
   const event = parseDeskEvent(req.raw);
   if (!event) return { status: 400, body: { ok: false, error: "bad event" } };
+  // First deal on this desk: a funnel count only. No email, no billing note.
+  // One row per tenant (dedupe key), so a resend never counts twice.
+  if (event.kind === "first_deal_logged") {
+    if (deps.recordFirstDeal) {
+      try {
+        await deps.recordFirstDeal(link.tenantId);
+      } catch {
+        /* tracking never fails the desk's event */
+      }
+    }
+    return { status: 200, body: { ok: true, kind: event.kind } };
+  }
   const acct = await deps.loadAccount(link.tenantId);
   if (!acct) return { status: 404, body: { ok: false, error: "no account" } };
   let billing: DeskBilling = null;

@@ -35,6 +35,7 @@ import { Route as ApiBuildTokenStatusRouteImport } from './routes/api/build/toke
 import { Route as ApiCronMigrationsRouteImport } from './routes/api/cron/migrations'
 import { Route as ApiCronNewsletterRouteImport } from './routes/api/cron/newsletter'
 import { Route as ApiDeskEventsRouteImport } from './routes/api/desk/events'
+import { Route as ApiFunnelSignupStartedRouteImport } from './routes/api/funnel/signup-started'
 import { Route as ApiNewsletterConfirmRouteImport } from './routes/api/newsletter/confirm'
 import { Route as ApiNewsletterMonthlyDraftRouteImport } from './routes/api/newsletter/monthly-draft'
 import { Route as ApiNewsletterSubscribeRouteImport } from './routes/api/newsletter/subscribe'
@@ -171,6 +172,11 @@ const ApiDeskEventsRoute = ApiDeskEventsRouteImport.update({
   path: '/api/desk/events',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFunnelSignupStartedRoute = ApiFunnelSignupStartedRouteImport.update({
+  id: '/api/funnel/signup-started',
+  path: '/api/funnel/signup-started',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiNewsletterConfirmRoute = ApiNewsletterConfirmRouteImport.update({
   id: '/api/newsletter/confirm',
   path: '/api/newsletter/confirm',
@@ -226,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/api/cron/migrations': typeof ApiCronMigrationsRoute
   '/api/cron/newsletter': typeof ApiCronNewsletterRoute
   '/api/desk/events': typeof ApiDeskEventsRoute
+  '/api/funnel/signup-started': typeof ApiFunnelSignupStartedRoute
   '/api/newsletter/confirm': typeof ApiNewsletterConfirmRoute
   '/api/newsletter/monthly-draft': typeof ApiNewsletterMonthlyDraftRoute
   '/api/newsletter/subscribe': typeof ApiNewsletterSubscribeRoute
@@ -259,6 +266,7 @@ export interface FileRoutesByTo {
   '/api/cron/migrations': typeof ApiCronMigrationsRoute
   '/api/cron/newsletter': typeof ApiCronNewsletterRoute
   '/api/desk/events': typeof ApiDeskEventsRoute
+  '/api/funnel/signup-started': typeof ApiFunnelSignupStartedRoute
   '/api/newsletter/confirm': typeof ApiNewsletterConfirmRoute
   '/api/newsletter/monthly-draft': typeof ApiNewsletterMonthlyDraftRoute
   '/api/newsletter/subscribe': typeof ApiNewsletterSubscribeRoute
@@ -293,6 +301,7 @@ export interface FileRoutesById {
   '/api/cron/migrations': typeof ApiCronMigrationsRoute
   '/api/cron/newsletter': typeof ApiCronNewsletterRoute
   '/api/desk/events': typeof ApiDeskEventsRoute
+  '/api/funnel/signup-started': typeof ApiFunnelSignupStartedRoute
   '/api/newsletter/confirm': typeof ApiNewsletterConfirmRoute
   '/api/newsletter/monthly-draft': typeof ApiNewsletterMonthlyDraftRoute
   '/api/newsletter/subscribe': typeof ApiNewsletterSubscribeRoute
@@ -328,6 +337,7 @@ export interface FileRouteTypes {
     | '/api/cron/migrations'
     | '/api/cron/newsletter'
     | '/api/desk/events'
+    | '/api/funnel/signup-started'
     | '/api/newsletter/confirm'
     | '/api/newsletter/monthly-draft'
     | '/api/newsletter/subscribe'
@@ -361,6 +371,7 @@ export interface FileRouteTypes {
     | '/api/cron/migrations'
     | '/api/cron/newsletter'
     | '/api/desk/events'
+    | '/api/funnel/signup-started'
     | '/api/newsletter/confirm'
     | '/api/newsletter/monthly-draft'
     | '/api/newsletter/subscribe'
@@ -394,6 +405,7 @@ export interface FileRouteTypes {
     | '/api/cron/migrations'
     | '/api/cron/newsletter'
     | '/api/desk/events'
+    | '/api/funnel/signup-started'
     | '/api/newsletter/confirm'
     | '/api/newsletter/monthly-draft'
     | '/api/newsletter/subscribe'
@@ -428,6 +440,7 @@ export interface RootRouteChildren {
   ApiCronMigrationsRoute: typeof ApiCronMigrationsRoute
   ApiCronNewsletterRoute: typeof ApiCronNewsletterRoute
   ApiDeskEventsRoute: typeof ApiDeskEventsRoute
+  ApiFunnelSignupStartedRoute: typeof ApiFunnelSignupStartedRoute
   ApiNewsletterConfirmRoute: typeof ApiNewsletterConfirmRoute
   ApiNewsletterMonthlyDraftRoute: typeof ApiNewsletterMonthlyDraftRoute
   ApiNewsletterSubscribeRoute: typeof ApiNewsletterSubscribeRoute
@@ -619,6 +632,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDeskEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/funnel/signup-started': {
+      id: '/api/funnel/signup-started'
+      path: '/api/funnel/signup-started'
+      fullPath: '/api/funnel/signup-started'
+      preLoaderRoute: typeof ApiFunnelSignupStartedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/newsletter/confirm': {
       id: '/api/newsletter/confirm'
       path: '/api/newsletter/confirm'
@@ -684,6 +704,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCronMigrationsRoute: ApiCronMigrationsRoute,
   ApiCronNewsletterRoute: ApiCronNewsletterRoute,
   ApiDeskEventsRoute: ApiDeskEventsRoute,
+  ApiFunnelSignupStartedRoute: ApiFunnelSignupStartedRoute,
   ApiNewsletterConfirmRoute: ApiNewsletterConfirmRoute,
   ApiNewsletterMonthlyDraftRoute: ApiNewsletterMonthlyDraftRoute,
   ApiNewsletterSubscribeRoute: ApiNewsletterSubscribeRoute,
