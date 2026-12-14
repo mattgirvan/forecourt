@@ -6,9 +6,11 @@ import { useDesk, useSiteRows } from "./data/store";
 import { useStaffSeat, previewSeats } from "./data/staffSession";
 import { gbp } from "./lib/money";
 import { LoginGate } from "./LoginGate";
-import { roleOf } from "./roles";
+import { roleOf, visibleMissing } from "./roles";
 import { SiteControl } from "./SiteControl";
 import { AdminSites } from "./AdminSites";
+import { AdminGp } from "./AdminGp";
+import { useGpAccess } from "./data/gpAccess";
 import { listHint, normaliseSites, resolveSiteAccess, rowSiteTag } from "./data/sites";
 import { loadServerSiteAccess } from "./data/siteAccess";
 
@@ -44,6 +46,8 @@ function Desk() {
       ? previewList.find((s) => s.email === previewEmail) ?? previewList[0]
       : boundSeat;
   const pack = roleOf(seat?.role);
+  // GP follows the dealer's "See GP and margins" switch, not the role alone.
+  const gp = useGpAccess(authMode, seat?.role);
   const [tab, setTab] = useState("overview");
   const [view, setView] = useState(authMode === "customer" ? "customer" : "staff");
   const tabs = ALL_TABS.filter((t) => featureOn(t.id) && pack.tabs.includes(t.id));
@@ -185,30 +189,36 @@ function Desk() {
         {view === "customer" ? (
           <Customer />
         ) : tab === "admin" && deskAdmin ? (
-          <AdminSites me={seat?.email} />
+          <>
+            <AdminSites me={seat?.email} />
+            <AdminGp />
+          </>
         ) : tab === "stock" ? (
           <Stock canEdit={pack.editStock} />
         ) : tab === "locator" ? (
-          <Locator canEdit={pack.editDeals} showGp={pack.gp} />
+          <Locator canEdit={pack.editDeals} showGp={gp.see} canEditGp={gp.edit} />
         ) : tab === "pipeline" ? (
           <Pipeline canEdit={pack.editDeals} />
         ) : tab === "mind" ? (
           <Mind />
         ) : (
-          <Overview showGp={pack.gp} canEdit={pack.editDeals} />
+          <Overview showGp={gp.see} canEdit={pack.editDeals} />
         )}
       </div>
     </div>
   );
 }
 
-function Overview({ showGp = true, canEdit = true }) {
+function Overview({ showGp = false, canEdit = true }) {
   const deals = useSiteRows("deals");
   const selectDeal = useDesk((s) => s.selectDeal);
   const toggleMonthEnd = useDesk((s) => s.toggleMonthEnd);
   const live = deals.filter((d) => d.stageIndex < 5);
   const gpSum = live.reduce((a, d) => a + (d.gp ?? 0), 0);
-  const leaking = live.filter((d) => d.gp == null || d.gp < 0 || d.missing.length > 0);
+  // Without GP access, a deal leaks only on the gaps this person can see.
+  const leaking = live.filter(
+    (d) => (showGp && (d.gp == null || d.gp < 0)) || visibleMissing(d.missing, showGp).length > 0,
+  );
 
   if (!live.length) {
     return (
@@ -230,7 +240,7 @@ function Overview({ showGp = true, canEdit = true }) {
         <table>
           <thead>
             <tr>
-              <th>Deal</th><th>Vehicle</th><th>Stage</th><th>GP</th><th>ME</th><th></th>
+              <th>Deal</th><th>Vehicle</th><th>Stage</th>{showGp && <th>GP</th>}<th>ME</th><th></th>
             </tr>
           </thead>
           <tbody>
@@ -245,7 +255,7 @@ function Overview({ showGp = true, canEdit = true }) {
                   <div className="faint">{d.colour}</div>
                 </td>
                 <td className="muted">{pipelineStages[d.stageIndex]}</td>
-                <td className={d.gp == null || d.gp < 0 ? "bad" : ""}>{showGp ? (d.gp == null ? "—" : gbp(d.gp)) : "—"}</td>
+                {showGp && <td className={d.gp == null || d.gp < 0 ? "bad" : ""}>{d.gp == null ? "—" : gbp(d.gp)}</td>}
                 <td>
                   <button
                     className="ghost"
@@ -336,15 +346,17 @@ function Stock({ canEdit = true }) {
   );
 }
 
-function Locator({ canEdit = true, showGp = true }) {
+function Locator({ canEdit = true, showGp = false, canEditGp = false }) {
   const deals = useSiteRows("deals");
   const selectedDealId = useDesk((s) => s.selectedDealId);
   const selectDeal = useDesk((s) => s.selectDeal);
   const setLocator = useDesk((s) => s.setLocator);
   const setGp = useDesk((s) => s.setGp);
   const deal = deals.find((d) => d.id === selectedDealId) ?? deals[0];
+  const [gpMsg, setGpMsg] = useState("");
 
   if (!deal) return <div className="glass empty">No deals to locate.</div>;
+  const open = visibleMissing(deal.missing, showGp);
   const pct = (deal.locatorIndex / (locatorLane.length - 1)) * 100;
 
   return (
@@ -402,19 +414,27 @@ function Locator({ canEdit = true, showGp = true }) {
               <input
                 defaultValue={deal.gp ?? ""}
                 key={`${deal.id}-${deal.gp}`}
-                disabled={!canEdit}
+                disabled={!canEditGp}
+                inputMode="decimal"
                 style={{ display: "block", marginTop: 6, width: 120 }}
-                onBlur={(e) => {
+                onBlur={async (e) => {
+                  if (!canEditGp) return;
                   const n = e.target.value.trim();
-                  setGp(deal.id, n === "" ? null : Number(n));
+                  if (n !== "" && !Number.isFinite(Number(n))) {
+                    setGpMsg("GP needs to be a number.");
+                    return;
+                  }
+                  const ok = await setGp(deal.id, n === "" ? null : Number(n));
+                  setGpMsg(ok ? "" : "Could not save GP. Try again.");
                 }}
               />
             </label>
+            {gpMsg && <span className="warn">{gpMsg}</span>}
           </div>
         )}
-        {deal.missing.length > 0 && (
+        {open.length > 0 && (
           <p className="warn" style={{ marginTop: 16 }}>
-            <TriangleAlert size={14} /> Still open: {deal.missing.join(", ")}
+            <TriangleAlert size={14} /> Still open: {open.join(", ")}
           </p>
         )}
       </div>

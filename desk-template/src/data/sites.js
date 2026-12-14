@@ -86,7 +86,7 @@ export function listHint(access, picked = ALL) {
     return (access?.sites?.length || 0) > 1 ? "You're seeing stock for your sites only." : "You're seeing stock for your site only.";
   }
   if (picked === ALL && !access.allSites) return "Showing the sites you look after.";
-  return picked === ALL ? "Showing every site. Pick a site above to narrow it down." : "Showing one site. Pick All sites to see every site.";
+  return picked === ALL ? "Showing every site. Pick a site above to narrow it down." : access.allSites ? "Showing one site. Pick All sites to see every site." : "Showing one site. Pick All my sites to see all of yours.";
 }
 
 /** Account header: archived sites don't count. "2 sites, 1 archived". */
@@ -120,4 +120,21 @@ export function rowSiteTag(access, picked, code) {
   if (!access.canSwitch && (access.sites?.length || 0) <= 1) return null;
   if (access.canSwitch && picked !== ALL) return null;
   return siteShortName(access.sites, code);
+}
+
+/**
+ * Database errors in plain words. Never shows the raw text.
+ * @param err   the error thrown by Supabase
+ * @param site  optional { code, name } the action was about
+ */
+export function friendlyError(err, site = null) {
+  const raw = String(err?.message || err || "");
+  const code = String(err?.code || "");
+  if (/restore window closed/i.test(raw)) {
+    return `${site?.name || "This site"} was archived more than 30 days ago and can't be restored.`;
+  }
+  if (code === "42501" || /permission denied|row-level security|\brls\b|not allowed/i.test(raw)) {
+    return "You don't have access to change this.";
+  }
+  return "Something went wrong and nothing was changed. Try again, or contact Forecourt if it keeps happening.";
 }

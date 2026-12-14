@@ -3,12 +3,18 @@
 /** Matt trial seats (Chief + Atlas): sales, management, host, progressor — not admin/accounts. */
 export const TRIAL_ROLES = ["sales", "management", "host", "progressor"];
 
+/**
+ * `gp` is only the default for "See GP and margins". The dealer can change it
+ * per role (Forecourt account page, or Admin in the desk), stored in
+ * desk_role_access (0009). Defaults match forecourt/src/lib/role-grid.ts:
+ * management and principal on, everyone else off.
+ */
 export const ROLES = {
   sales: {
     label: "Sales exec",
     trial: true,
     tabs: ["overview", "stock", "locator", "pipeline", "customer", "mind"],
-    gp: true,
+    gp: false,
     editStock: true,
     editDeals: true,
     ownBook: true,
@@ -53,7 +59,7 @@ export const ROLES = {
     label: "Accounts",
     trial: false,
     tabs: ["overview"],
-    gp: true,
+    gp: false,
     editStock: false,
     editDeals: false,
     ownBook: false,
@@ -95,4 +101,31 @@ export function normaliseStaff(staff) {
           franchise: s.franchise,
         },
   );
+}
+
+/** Roles this plan has (PROVISION.md, step 3). */
+export function planRoles(plan) {
+  const p = String(plan || "").toLowerCase();
+  if (p === "trial") return TRIAL_ROLES;
+  const all = Object.keys(ROLES);
+  return p === "group" ? all : all.filter((r) => r !== "principal");
+}
+
+/**
+ * GP for a role. `access` is the Forecourt shape { role: { gp: boolean } },
+ * only changed switches present. Seeing GP comes from the switch; editing it
+ * also needs a role that edits deals.
+ */
+export function gpFor(roleId, access) {
+  const pack = ROLES[roleId];
+  if (!pack) return { see: false, edit: false };
+  const o = access && typeof access === "object" ? access[roleId]?.gp : undefined;
+  const see = typeof o === "boolean" ? o : Boolean(pack.gp);
+  return { see, edit: see && Boolean(pack.editDeals) };
+}
+
+/** Deal gaps to show. "GP" is a GP fact, so roles without GP never see it. */
+export function visibleMissing(missing, showGp) {
+  const list = Array.isArray(missing) ? missing : [];
+  return showGp ? list : list.filter((m) => m !== "GP");
 }

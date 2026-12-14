@@ -363,3 +363,6 @@ input, select, textarea {
   background: rgba(141, 155, 164, 0.18);
   border: 1px solid rgba(141, 155, 164, 0.35);
 }
+
+/* Admin save and restore messages: neutral, green is for Live only */
+.admin-msg { color: var(--faint); font-size: 13px; margin: 8px 0; }
