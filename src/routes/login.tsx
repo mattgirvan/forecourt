@@ -15,6 +15,7 @@ import {
 } from "@/lib/auth/signin-options";
 import { useSignInOptions } from "@/lib/auth/use-signin-options";
 import { whoAmI } from "@/lib/server/portal";
+import { accountSearchFrom, clearReturnPath, returnPathForSignIn } from "@/lib/auth/return-path";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/login")({
@@ -46,15 +47,21 @@ function Login() {
   const showExtras = !sent && !fromLink && (slots.passkey !== "hide" || slots.google !== "hide");
 
   async function afterAuth() {
+    // Back to the plan picked on pricing, if the sign-in started from there.
+    const back = returnPathForSignIn(window.location.search);
+    const backSearch = accountSearchFrom(back);
+    const askedForPlan = Boolean(backSearch.plan || backSearch.billing);
     const { data } = await getSb().auth.getSession();
     const token = data.session?.access_token;
     if (!token) {
-      await navigate({ to: "/account" });
+      clearReturnPath();
+      await navigate({ to: "/account", search: backSearch });
       return;
     }
     try {
       const me = await whoAmI({ data: { token } });
-      if (me.team) {
+      if (me.team && !askedForPlan) {
+        clearReturnPath();
         await navigate({ to: "/office", search: {} });
         return;
       }
@@ -72,12 +79,16 @@ function Login() {
       }
       /* dealer */
     }
-    await navigate({ to: "/account" });
+    clearReturnPath();
+    await navigate({ to: "/account", search: backSearch });
   }
 
   useEffect(() => {
     if (!supabaseReady()) return;
     let cancelled = false;
+    // Remember a valid "next" for this tab before any link or Google return
+    // rewrites the address.
+    returnPathForSignIn(window.location.search);
     void (async () => {
       setBusy(true);
       // Back from Google with an error (cancelled, provider off, expired).
@@ -155,6 +166,8 @@ function Login() {
     // PKCE: supabase-js keeps the code verifier in this browser, Google
     // returns to Supabase's callback, Supabase sends us back to /login?code=,
     // and the client swaps the code for a session on load (detectSessionInUrl).
+    // Keep the chosen plan for this tab across that round trip.
+    returnPathForSignIn(window.location.search);
     const { error } = await getSb().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: oauthReturnPath(window.location.origin) },

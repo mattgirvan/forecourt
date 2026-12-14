@@ -1,6 +1,7 @@
 import { AccountSectionContext } from "@/components/account/section-context";
 import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { planFromParam, staffAccountRedirect } from "@/lib/staff-nav";
+import { signInSearchFor } from "@/lib/auth/return-path";
 import { PillRow } from "@/components/ui/pill-row";
 import { LiveView } from "@/components/account/live-view";
 import { isLiveTenant } from "@/lib/live-view";
@@ -90,6 +91,8 @@ type TenantRow = Awaited<ReturnType<typeof listMyTenants>>[number];
 type OrderRow = Awaited<ReturnType<typeof listMyOrders>>[number];
 
 function AccountPage() {
+  // Carry a chosen plan through sign-in, so it is still picked afterwards.
+  const signInSearch = signInSearchFor(Route.useSearch());
   return (
     <SignInGate
       fallback={
@@ -101,7 +104,9 @@ function AccountPage() {
               start.
             </p>
             <Button className="mt-6" asChild>
-              <Link to="/login">Sign in</Link>
+              <Link to="/login" search={signInSearch}>
+                Sign in
+              </Link>
             </Button>
           </div>
         </SiteShell>
