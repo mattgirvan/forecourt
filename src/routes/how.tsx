@@ -64,7 +64,7 @@ export function HowPage() {
             Built on a showroom floor, by someone who still works one. The gaps this fills are the ones we actually hit, not a consultant’s list.
           </p>
           <p className="mx-auto mt-3 max-w-lg text-sm text-muted">
-            It ties into the stock system you already run. We don’t replace DealerWeb or the DMS.
+            It ties into the stock system you already run. We don’t replace your CRM or DMS.
             Site can start on 60 days. Franchise and group start on a 12-month contract.
           </p>
           <p className="mx-auto mt-4 max-w-lg text-sm text-muted">

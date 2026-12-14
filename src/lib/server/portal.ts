@@ -1,3 +1,4 @@
+import { recordSignupFinished } from "@/lib/server/funnel-events";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 import { gbpPence, normalizeBilling, normalizePlan } from "@/lib/catalog";
@@ -24,7 +25,11 @@ import { missingTable, type OpenPaymentIssue } from "@/lib/server/payment-issues
 export const whoAmI = createServerFn({ method: "POST" })
   .validator((d: { token: string }) => d)
   .handler(async ({ data }) => {
-    const { email, team, role, name, pendingInvite, acceptProblem } = await actor(data.token);
+    const { email, team, role, name, pendingInvite, acceptProblem, userId, userCreatedAt } = await actor(data.token);
+    // Funnel: first verified sign-in of a non-staff account, once per user.
+    // Awaited but never throws, so sign-in is not slowed by more than one write
+    // and never fails because of tracking.
+    await recordSignupFinished(userId, team, userCreatedAt);
     return { email, team, role, name, pendingInvite, acceptProblem };
   });
 

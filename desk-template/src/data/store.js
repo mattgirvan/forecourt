@@ -6,6 +6,28 @@ import { ALL, filterBySite, firstSiteCode } from "./sites";
 
 const empty = { deals: [], stock: [], briefs: [] };
 
+/**
+ * Columns the desk reads from orders. Never "*": since 0009 clients cannot read
+ * orders.gp, so select("*") fails. GP comes from order_gp, whose RLS only
+ * returns rows to roles the dealer lets see GP.
+ */
+export const ORDER_COLUMNS =
+  "id, customer_name, customer_email, vehicle, colour, vin, car_type, customer_type, site, stage_index, locator_index, month_end, handover_date, confirmed, missing, created_at";
+
+/** 0009 not applied yet on this desk (no order_gp table). */
+function noGpTable(err) {
+  return Boolean(err) && (err.code === "42P01" || err.code === "PGRST205" || /order_gp/.test(String(err.message || "")));
+}
+
+async function loadGpMap() {
+  const { data, error } = await supabase.from("order_gp").select("order_id, gp");
+  if (!error) return new Map((data || []).map((r) => [r.order_id, r.gp]));
+  if (!noGpTable(error)) return new Map();
+  // Legacy desk before 0009: the old column. The screen still hides it by role.
+  const old = await supabase.from("orders").select("id, gp");
+  return new Map((old.data || []).map((r) => [r.id, r.gp]));
+}
+
 function sample(site) {
   return {
     deals: [
@@ -70,13 +92,14 @@ export const useDesk = create((set, get) => ({
     const site = firstSiteCode(tenant.sites);
     if (supabase) {
       try {
-        const [{ data: deals, error: dErr }, { data: stock, error: sErr }] = await Promise.all([
-          supabase.from("orders").select("*").order("created_at", { ascending: false }),
+        const [{ data: deals, error: dErr }, { data: stock, error: sErr }, gpMap] = await Promise.all([
+          supabase.from("orders").select(ORDER_COLUMNS).order("created_at", { ascending: false }),
           supabase.from("stock").select("*").order("created_at", { ascending: false }),
+          loadGpMap(),
         ]);
         if (dErr) throw dErr;
         if (sErr) throw sErr;
-        const mapped = (deals || []).map(fromOrderRow);
+        const mapped = (deals || []).map((r) => fromOrderRow(r, gpMap));
         set({
           deals: mapped,
           stock: (stock || []).map(fromStockRow),
@@ -99,6 +122,7 @@ export const useDesk = create((set, get) => ({
   },
 
   async setGp(id, gp) {
+    const before = get().deals.find((d) => d.id === id);
     set((s) => ({
       deals: s.deals.map((d) =>
         d.id === id
@@ -113,7 +137,16 @@ export const useDesk = create((set, get) => ({
           : d,
       ),
     }));
-    if (supabase) await supabase.from("orders").update({ gp, last_updated: new Date().toISOString() }).eq("id", id);
+    if (!supabase) return true;
+    let { error } = await supabase.from("order_gp").upsert({ order_id: id, gp }, { onConflict: "order_id" });
+    if (noGpTable(error)) {
+      ({ error } = await supabase.from("orders").update({ gp, last_updated: new Date().toISOString() }).eq("id", id));
+    }
+    if (error && before) {
+      set((s) => ({ deals: s.deals.map((d) => (d.id === id ? before : d)) }));
+      return false;
+    }
+    return !error;
   },
 
   async setLocator(id, index) {
@@ -183,7 +216,7 @@ export const useDesk = create((set, get) => ({
   },
 }));
 
-function fromOrderRow(r) {
+function fromOrderRow(r, gpMap) {
   return {
     id: r.id,
     customer: r.customer_name,
@@ -196,7 +229,7 @@ function fromOrderRow(r) {
     site: r.site || firstSiteCode(tenant.sites),
     stageIndex: r.stage_index ?? 0,
     locatorIndex: r.locator_index ?? 0,
-    gp: r.gp,
+    gp: gpMap?.has(r.id) ? gpMap.get(r.id) : null,
     monthEnd: Boolean(r.month_end),
     handover: r.handover_date,
     confirmed: Boolean(r.confirmed),

@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 
 const NAME = "Example Motors North";
 const SITES = [
-  { name: "Example Motors", brand: "Škoda" },
-  { name: "Example Motors East", brand: "SEAT" },
+  { name: "Example Motors", brand: "Main brand" },
+  { name: "Example Motors East", brand: "Second brand" },
 ] as const;
 
 export function StepSite() {
@@ -58,7 +58,7 @@ export function StepSite() {
       <Building2 size={16} className="shrink-0 text-[var(--shell-text-dim)]" />
       <div className="min-w-0 flex-1">
         <div className="hiw-row-title truncate">{NAME}</div>
-        <div className="hiw-row-sub">Škoda</div>
+        <div className="hiw-row-sub">Main brand</div>
       </div>
     </>
   );
@@ -92,10 +92,10 @@ export function StepSite() {
               <div className="hiw-seg" role="presentation">
                 <span ref={brandRef} className="hiw-seg-opt">
                   <span className={cn("hiw-seg-on", s.brand && "is-on")} aria-hidden />
-                  <span className="relative">Škoda</span>
+                  <span className="relative">Main brand</span>
                 </span>
                 <span className="hiw-seg-opt">
-                  <span className="relative">SEAT</span>
+                  <span className="relative">Second brand</span>
                 </span>
               </div>
               <div className="mt-3 flex items-center justify-end">

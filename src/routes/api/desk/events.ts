@@ -1,3 +1,4 @@
+import { dedupe, recordFunnelEvent } from "@/lib/server/funnel-events";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { env } from "@/lib/env.server";
@@ -48,6 +49,8 @@ export const Route = createFileRoute("/api/desk/events")({
               await sb.from("tenant_sites").upsert({ tenant_id: tenantId, code, name, status: "setting_up" }, { onConflict: "tenant_id,code", ignoreDuplicates: true });
             },
             send: (tenantId, ev) => sendAccountEventEmail({ tenantId, ...ev }),
+            recordFirstDeal: (tenantId) =>
+              recordFunnelEvent({ event: "first_deal_logged", tenantId, metadata: { source: "desk" }, dedupeKey: dedupe.firstDeal(tenantId) }),
             note: async (tenantId, title, body) => {
               await sb.from("build_events").insert({ tenant_id: tenantId, kind: "note", title, body });
             },

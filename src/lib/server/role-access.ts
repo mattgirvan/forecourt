@@ -7,6 +7,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { actor } from "@/lib/server/staff-actor";
 import { roleAccessNotReady, sanitizeAccess, type RoleAccess } from "@/lib/role-grid";
+import { pushRoleAccessForTenant } from "@/lib/server/desk-role-push-server";
 
 export const getRoleAccess = createServerFn({ method: "POST" })
   .validator((d: { token: string; tenantId: number }) => d)
@@ -52,5 +53,8 @@ export const saveRoleAccess = createServerFn({ method: "POST" })
           : "Could not save. Try again.",
       );
     }
-    return { ok: true as const, access };
+    // The desk enforces GP (desk 0009), so tell each linked desk. A desk that
+    // is down does not undo the save; the next save sends the full set again.
+    const desks = await pushRoleAccessForTenant(data.tenantId, access).catch(() => null);
+    return { ok: true as const, access, desks };
   });

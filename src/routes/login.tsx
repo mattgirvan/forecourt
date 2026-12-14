@@ -15,6 +15,7 @@ import {
 } from "@/lib/auth/signin-options";
 import { useSignInOptions } from "@/lib/auth/use-signin-options";
 import { whoAmI } from "@/lib/server/portal";
+import { accountSearchFrom, clearReturnPath, returnPathForSignIn } from "@/lib/auth/return-path";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/login")({
@@ -46,15 +47,21 @@ function Login() {
   const showExtras = !sent && !fromLink && (slots.passkey !== "hide" || slots.google !== "hide");
 
   async function afterAuth() {
+    // Back to the plan picked on pricing, if the sign-in started from there.
+    const back = returnPathForSignIn(window.location.search);
+    const backSearch = accountSearchFrom(back);
+    const askedForPlan = Boolean(backSearch.plan || backSearch.billing);
     const { data } = await getSb().auth.getSession();
     const token = data.session?.access_token;
     if (!token) {
-      await navigate({ to: "/account" });
+      clearReturnPath();
+      await navigate({ to: "/account", search: backSearch });
       return;
     }
     try {
       const me = await whoAmI({ data: { token } });
-      if (me.team) {
+      if (me.team && !askedForPlan) {
+        clearReturnPath();
         await navigate({ to: "/office", search: {} });
         return;
       }
@@ -72,12 +79,16 @@ function Login() {
       }
       /* dealer */
     }
-    await navigate({ to: "/account" });
+    clearReturnPath();
+    await navigate({ to: "/account", search: backSearch });
   }
 
   useEffect(() => {
     if (!supabaseReady()) return;
     let cancelled = false;
+    // Remember a valid "next" for this tab before any link or Google return
+    // rewrites the address.
+    returnPathForSignIn(window.location.search);
     void (async () => {
       setBusy(true);
       // Back from Google with an error (cancelled, provider off, expired).
@@ -121,6 +132,17 @@ function Login() {
         setNotice(otpSendMessage(error));
         return;
       }
+      // Funnel: fire and forget. Failures are ignored and never delay sign-in.
+      try {
+        void fetch("/api/funnel/signup-started", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, anonSessionId: funnelAnonId() }),
+          keepalive: true,
+        }).catch(() => {});
+      } catch {
+        /* ignore */
+      }
       setSent(true);
       setNotice(null);
     } catch (err) {
@@ -155,6 +177,8 @@ function Login() {
     // PKCE: supabase-js keeps the code verifier in this browser, Google
     // returns to Supabase's callback, Supabase sends us back to /login?code=,
     // and the client swaps the code for a session on load (detectSessionInUrl).
+    // Keep the chosen plan for this tab across that round trip.
+    returnPathForSignIn(window.location.search);
     const { error } = await getSb().auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: oauthReturnPath(window.location.origin) },
@@ -195,14 +219,14 @@ function Login() {
           </Link>
           <div className="mt-5 text-center">
             <h1 className="text-3xl font-semibold tracking-tight">
-              {sent ? "Check your email" : "Sign in"}
+              {sent ? "Check your email" : "Sign in or get started"}
             </h1>
             <p className="mt-2 text-sm text-muted">
               {fromLink
                 ? "Signing you in…"
                 : sent
                   ? `We sent a code to ${email}. Type it here.`
-                  : "Use the email your dealership gave us. We will send a code to your email."}
+                  : "New or returning, enter your work email and we will send you a code. No password needed. Already with us? Use the same email as before."}
             </p>
           </div>
           <div className="mt-6 space-y-4">
@@ -335,6 +359,21 @@ function Login() {
       </div>
     </main>
   );
+}
+
+/** Random id for this browser, so a sign-up start can be tied to a later step. Not personal. */
+function funnelAnonId(): string | undefined {
+  try {
+    const key = "fc_funnel_id";
+    let id = window.localStorage.getItem(key);
+    if (!id) {
+      id = crypto.randomUUID().replace(/-/g, "");
+      window.localStorage.setItem(key, id);
+    }
+    return id;
+  } catch {
+    return undefined;
+  }
 }
 
 function KeyIcon() {
