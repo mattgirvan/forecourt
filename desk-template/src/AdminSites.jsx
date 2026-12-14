@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { tenant } from "./tenant";
+import { brandProblem, tenant } from "./tenant";
 import { useDesk } from "./data/store";
 import { normaliseStaff, roleOf } from "./roles";
-import { normaliseSites, seatSiteCodes } from "./data/sites";
+import { friendlyError, normaliseSites, seatSiteCodes } from "./data/sites";
 import { supabase } from "./data/supabase";
 import { loadRestorableSites, loadStaffSites, restoreSite, saveStaffSites } from "./data/siteAccess";
 
@@ -29,7 +29,7 @@ export function AdminSites({ me }) {
 
   useEffect(() => {
     if (supabase) {
-      loadStaffSites().then(setPeople).catch((e) => setMsg(String(e.message || e)));
+      loadStaffSites().then(setPeople).catch((e) => setMsg(friendlyError(e)));
       loadRestorableSites().then(setArchived).catch(() => setArchived([]));
     } else {
       setArchived(demoArchived(tenant.sites));
@@ -48,7 +48,7 @@ export function AdminSites({ me }) {
       setPeople((list) => list.map((x) => (x.email === p.email ? { ...x, dirty: false } : x)));
       setMsg(`Saved ${p.name}.`);
     } catch (e) {
-      setMsg(String(e.message || e));
+      setMsg(friendlyError(e));
     }
   }
 
@@ -59,7 +59,7 @@ export function AdminSites({ me }) {
       setArchived((list) => list.filter((x) => x.code !== s.code));
       setMsg(`Restored ${s.name}. Forecourt has been told.`);
     } catch (e) {
-      setMsg(String(e.message || e));
+      setMsg(friendlyError(e, s));
     }
   }
 
@@ -70,7 +70,8 @@ export function AdminSites({ me }) {
       <p className="faint" style={{ marginTop: 0 }}>
         Tick each person's sites. Staff can be on several sites. All sites is unticked by default and covers sites added later. Anyone without it only gets new sites when you tick them.
       </p>
-      {msg && <p className="ok">{msg}</p>}
+      {brandProblem && <p className="admin-msg">{brandProblem}</p>}
+      {msg && <p className="admin-msg">{msg}</p>}
       {!people ? (
         <p className="faint">Loading staff…</p>
       ) : (

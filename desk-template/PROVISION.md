@@ -54,7 +54,9 @@ Do not paste manufacturer logos unless they have given you the file they are all
 | Site (subscribed) | plus admin, accounts |
 | Group | plus principal. Every role scoped to `site` and optional `franchise` |
 
-A showroom host is `host`. A vehicle progressor is `progressor`. Accounts get GP read, not the customer thread. Job title is `name`. Role is one of seven.
+A showroom host is `host`. A vehicle progressor is `progressor`. Accounts never get the customer thread. Job title is `name`. Role is one of seven.
+
+**GP ("See GP and margins").** Out of the box only **management** and **principal** see GP, the same defaults as the Forecourt account page. Sales, progressor, host, admin and accounts do not, and customers never do. The dealer changes it per role on their Forecourt account page (sent to the desk once linked, see step 5) or in the desk under Admin, Who sees GP. Off means the figures are never sent to that role, not just hidden. Seeing GP is not editing it: only sales and management edit GP.
 
 ```json
 "staff": [
@@ -76,6 +78,8 @@ Do not create a `northwind-host` role. That is `host`, on that site, with franch
    5. `0005_sites.sql` (sites, staff_sites, staff_users.all_sites, site policies)
    6. `0006_sites_admin.sql` (site status and archive, my_site_list, my_site_access, admin staff site tools)
    7. `0007_forecourt_events.sql` (forecourt_link, forecourt_events queue, signed posts to Forecourt)
+   8. `0008_first_deal_logged.sql` (tells Forecourt once, the first time this desk logs a deal; needs 0007)
+   9. `0009_gp_privacy.sql` (GP only reaches roles allowed to see it, customers never; the "See GP and margins" switch per role; needs 0007)
 4. Authentication: enable magic link. Add the site URL (`https://desk...`).
 5. Insert staff:
 
@@ -130,6 +134,12 @@ select kind, site_code, email, sent_at, last_error from public.forecourt_events 
 Revoke a desk (CENTRAL): `update public.desk_links set revoked_at = now() where key_id = ':key_id';`
 
 Worth one test event on the first real desk (add and archive a test site) to confirm pg_net delivery.
+
+**GP switches from Forecourt (needs 0009).** Forecourt sends the account page role switches to the desk function `forecourt_apply_role_access`, signed with the same key id and secret as step 1. The desk refuses anything unsigned, for another key, older than five minutes or replayed. Forecourt needs this desk's Supabase URL and publishable key to send it (Forecourt `supabase/desk-link-setup.sql`, step 2b). Until then, set the switches in the desk under Admin, Who sees GP. Check on the desk (read only):
+
+```sql
+select role, see_gp, source, updated_at from public.desk_role_access order by role;
+```
 
 ## 6. Ingest
 

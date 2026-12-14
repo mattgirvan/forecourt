@@ -6,7 +6,7 @@ Thanks for confirming your subscription. Here's Forecourt in one line:
 
 Your CRM keeps the book. Forecourt keeps the floor moving.
 
-DealerWeb, the DMS, the manufacturer portal: they hold the book, and they do it well. They were never built for the person standing next to the car. Forecourt sits next to them and handles the floor work:
+Your CRM, the DMS, the manufacturer portal: they hold the book, and they do it well. They were never built for the person standing next to the car. Forecourt sits next to them and handles the floor work:
 
 * Where the car actually is. Factory, boat, compound, yard. Not a status code only one person can read.
 * Where the keys are. So the host doesn't have to shout across the showroom.

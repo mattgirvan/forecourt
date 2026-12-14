@@ -16,10 +16,15 @@ colors:
   line-strong: "#3c3d3b"
   accent: "#c8ccd4"
   accent-fg: "#0a0b0a"
+  # The single marketing amber. Used everywhere outside the signed-in app.
   amber: "#d9a24b"
   amber-ink: "#20160a"
+  amber-hover: "#dead61"
+  amber-soft: "#eacc9c"
+  amber-wash: "rgba(217, 162, 75, 0.14)"
+  amber-line: "rgba(217, 162, 75, 0.38)"
   ok: "#8fbf9a"
-  warn: "#c9b07a"
+  warn: "#d9a24b"
   bad: "#c9897a"
   step-upcoming: "#6a6c66"
   whatsapp: "#25d366"
@@ -50,11 +55,6 @@ colors:
   scene-green-ink-light: "#f3fff0"
   scene-green-done: "#93d97d"
   scene-green-toggle: "#3fae6a"
-  scene-amber-soft: "#f3c87a"
-  scene-amber-pale: "#f3d9a8"
-  scene-amber-text: "#f2c983"
-  scene-amber-wash: "rgba(185, 139, 78, 0.14)"
-  scene-amber-wash-border: "rgba(185, 139, 78, 0.35)"
   scene-blue-disc: "#4c7ed8"
   scene-slate: "#222b35"
   scene-slate-2: "#2b3a4c"
@@ -597,8 +597,11 @@ The site is **dark only**. There is no light theme and no `prefers-color-scheme`
 | `{colors.accent-fg}` | #0a0b0a | Text on the cream primary button |
 | `{colors.amber}` | #d9a24b | Amber call to action (`.cta-amber`), "+ Forecourt" table header, current step dot |
 | `{colors.amber-ink}` | #20160a | Text on `.cta-amber` buttons |
+| `{colors.amber-hover}` | #dead61 | Amber mixed 88% with white (derived, `--color-amber-hover`) |
+| `{colors.amber-soft}` | #eacc9c | Amber mixed 55% with white, for amber text on dark chips and labels (derived, `--color-amber-soft`) |
+| `{colors.amber-wash}` and `{colors.amber-line}` | amber at 14% and 38% | Soft amber fill and border for tiles and chips (derived, `--color-amber-wash`, `--color-amber-line`) |
 | `{colors.ok}` | #8fbf9a | Yes marks in the comparison, done steps, ok badges |
-| `{colors.warn}` | #c9b07a | Warning badges |
+| `{colors.warn}` | #d9a24b | Warning badges (the marketing amber) |
 | `{colors.bad}` | #c9897a | No marks, form errors, danger buttons |
 | `{colors.step-upcoming}` | #6a6c66 | Upcoming step ring in "After you pay" |
 | `{colors.whatsapp}` | #25d366 | WhatsApp chat button only (third-party brand colour) |
@@ -630,7 +633,7 @@ Notes:
 
 ### Desk and showcase mock-ups (observed)
 
-The `.desk-shell` frame uses background #0b0f14, text #ffffff, dim #c3cbd1, faint #8d9ba4, accent `{colors.amber}` #d9a24b with ink #20160a, and emerald `{colors.desk-emerald}` #4ba82e for done and arrived states. Older desk tokens (pine #0f2f24, paper #f6f5f1, brass #b98b4e and similar) are still declared but are legacy. Do not build new UI from them.
+The `.desk-shell` frame uses background #0b0f14, text #ffffff, dim #c3cbd1, faint #8d9ba4, accent `{colors.amber}` #d9a24b (`--shell-accent` now points at `--color-amber`) with ink #20160a, and emerald `{colors.desk-emerald}` #4ba82e for done and arrived states. Older desk tokens (pine #0f2f24, paper #f6f5f1 and similar) are still declared but are legacy. The old brass tokens are gone: scenes use the marketing amber. Do not build new UI from them.
 
 ### Logo colours (observed, approved)
 
@@ -647,15 +650,15 @@ The `.desk-shell` frame uses background #0b0f14, text #ffffff, dim #c3cbd1, fain
 
 These are real values in the stylesheet, scenes and emails. They sit in the front matter so the design check knows about them. None of them is a new brand colour.
 
-- **Scene tones** (`scene-*`): greens, ambers, blues and slates used inside the home page product scenes and the desk mock-up, for chips, counts, the quote dialog and the sign-in glow. They stay inside the scenes.
+- **Scene tones** (`scene-*`): greens, blues and slates used inside the home page product scenes and the desk mock-up, for chips, counts, the quote dialog and the sign-in glow. They stay inside the scenes.
 - **Tints** (`tint-blue`, `tint-purple`, `tint-rose`): the desk mock-up colour tags, always mixed at about 32% over the dark frame. `desk-orb-*` are the soft glows behind it.
 - **Shadow and overlay blacks** (`black-*`): the opacity steps used for drop shadows, dimmed backdrops behind sheets and dialogs, and field wells. Pick the nearest existing step instead of adding a new one.
 - **Email neutrals** (`email-*`): body text #4a4d48, divider #e3e3dd, and the green plan tag (#e6efe1 fill, #2f6b1d text) on the light email card.
 - **Pay band colours** (home sales tracker scene): each pay row shows its band colour as a small dot beside the title, plus the bar, marker and chips. It is no longer a left edge stripe.
 
-### Amber: three close values (observed, needs a decision)
+### Amber: one marketing amber, one app amber (decided 13 Dec 2026)
 
-The brand amber is #d9a24b on the logo, marketing CTAs, emails and the desk mock-ups. The signed-in app uses #e3a94f. **Recommendation:** treat #d9a24b as the brand amber everywhere outside the app, and leave the app on #e3a94f until Matt decides whether to align them. Do not introduce any other amber.
+The **single marketing amber is #d9a24b** (`--color-amber`). It is used on the logo, marketing pages, CTAs, emails, the social and share images, and the home page scenes and desk mock-ups. Lighter text and soft fills are derived from it (`--color-amber-soft`, `--color-amber-wash`, `--color-amber-line`, `--color-amber-hover`); never type a new amber hex. The signed-in app keeps its own #e3a94f (`--fc-amber`) and is not part of this decision. Amber is never used as small text on a light background: it is 2.0 to 1 on #f2f2ee, so use deep amber #b87510 (logo and large display only) or put dark ink on an amber fill.
 
 ## Typography
 
@@ -949,6 +952,9 @@ Measured contrast (WCAG ratios, computed):
 | Muted #969891 on bg / surface | 6.8 / 6.2 |
 | Subtle #858780 on bg / surface | 5.4 / 5.0 |
 | Amber ink #20160a on amber #d9a24b | 7.8 |
+| Amber #d9a24b as text on bg #0a0b0a | 8.7 |
+| Amber soft #eacc9c as text on bg #0a0b0a | 12.8 |
+| Amber #d9a24b as text on light #f2f2ee or white | 2.0 / 2.3 (fails: do not use) |
 | #0a0b0a on amber #d9a24b | 8.7 |
 | App text faint #8a97a3 on app bg / solid | 6.5 / 5.7 |
 | App amber ink #22170a on app amber #e3a94f | 8.4 |
@@ -1018,8 +1024,8 @@ Observed breakpoints in the stylesheet: 640px (sm), 720px (app phone layout), 76
 ## Known Gaps
 
 - Marketing spacing has no named tokens; the scale listed is observed from utility classes.
-- Three close ambers exist (#d9a24b brand, #e3a94f app). Alignment is Matt's call.
+- Two ambers remain on purpose: #d9a24b marketing and #e3a94f app. Whether to align the app is Matt's call.
 - Toast styling was not inspected in detail.
 - Light logo versions are approved but the site is dark only, so they are not used on the site today.
-- Legacy desk tokens (pine, paper, brass) remain in `styles.css`; they are not part of the current look.
+- Legacy desk tokens (pine, paper) remain in `styles.css`; they are not part of the current look.
 - Hover states for cards and text links are minimal (underline on hover for text links); no separate pressed colours are defined beyond the press scale.

@@ -1,6 +1,10 @@
 import raw from "../tenant.json";
+import { checkBrands } from "./brands";
 
 export const tenant = raw;
+
+/** Friendly message when the pack breaks the brand rule, else null. */
+export const brandProblem = checkBrands(raw);
 
 export function groupMark() {
   if (tenant.groupMark) return String(tenant.groupMark).toUpperCase();

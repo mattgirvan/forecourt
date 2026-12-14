@@ -5,6 +5,7 @@
   "required": ["slug", "name", "franchise", "sites", "features", "ingest", "staff"],
   "properties": {
     "slug": { "type": "string" },
+    "plan": { "enum": ["trial", "site", "franchise", "group"], "default": "site", "description": "Package. Only group may have more than one brand (franchise plus franchises)." },
     "name": { "type": "string" },
     "legal": { "type": "string" },
     "groupMark": { "type": "string" },
@@ -69,6 +70,11 @@
         ]
       }
     },
-    "seedDemo": { "type": "boolean" }
+    "seedDemo": { "type": "boolean" },
+    "roleAccess": {
+      "description": "Preview only, Forecourt shape: { \"sales\": { \"gp\": true } }. A live desk reads desk_role_access (0009).",
+      "type": "object",
+      "additionalProperties": { "type": "object", "properties": { "gp": { "type": "boolean" } } }
+    }
   }
 }

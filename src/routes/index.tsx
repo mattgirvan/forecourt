@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { AfterYouPayStrip } from "@/components/journey/after-you-pay";
 import { PLANS, gbpPence } from "@/lib/catalog";
 import { HOME_SEO, homeJsonLd, pageHead } from "@/lib/seo";
+import { DemoTrialButtons, DemoTrialBand, TrialNote } from "@/components/demo-trial-cta";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -137,10 +138,17 @@ function Home() {
         >
           Not another stock system. It ties into the one you already pay for, and does the floor work that system never did.
         </p>
-        <div className="rise mt-9 flex flex-wrap justify-center gap-3" style={{ animationDelay: "260ms" }}>
-          <Button variant="secondary" className="rounded-full" asChild>
-            <Link to="/how">How it works</Link>
-          </Button>
+        <div className="rise mt-9" style={{ animationDelay: "260ms" }}>
+          <DemoTrialButtons />
+          <TrialNote className="mt-4" />
+          <div className="mt-3">
+            <Link
+              to="/how"
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted underline-offset-4 hover:text-fg hover:underline"
+            >
+              How it works <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </div>
         </div>
         <div
           className="rise mx-auto mt-14 max-w-5xl overflow-hidden rounded-[2rem] border border-line shadow-soft sm:rounded-[2.5rem]"
@@ -176,12 +184,12 @@ function Home() {
 
       <section className="mx-auto max-w-5xl px-4 py-20 sm:px-6 sm:py-28">
         <Reveal className="text-center">
-          <p className="text-[13px] font-medium text-muted">Why this isn’t DealerWeb</p>
+          <p className="text-[13px] font-medium text-muted">Why this isn’t your CRM</p>
           <h2 className="mx-auto mt-3 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
             You already have a system. This sits next to it.
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
-            DealerWeb, the DMS, the manufacturer portal: they hold the book. They were never built for the person standing next to the car. Forecourt pulls from what you already run, and keeps the floor moving.
+            Your CRM, the DMS, the manufacturer portal: they hold the book. They were never built for the person standing next to the car. Forecourt pulls from what you already run, and keeps the floor moving.
           </p>
         </Reveal>
         <div className="mt-12 grid gap-3 sm:grid-cols-2">
@@ -276,6 +284,8 @@ function Home() {
           </div>
         </Reveal>
       </section>
+
+      <DemoTrialBand id="demo" />
 
       <section id="start" className="mx-auto max-w-5xl px-4 py-20 sm:px-6 sm:py-28">
         <Reveal className="text-center">

@@ -125,7 +125,7 @@ export async function actor(token: string) {
       });
     },
   });
-  return { sb, ...who };
+  return { sb, ...who, userId: user.id, userCreatedAt: user.created_at ?? null };
 }
 
 export function stripeSecret() {

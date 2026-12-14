@@ -28,7 +28,7 @@ export const EMAILS: EmailDoc[] = [
       { t: "p", text: "Hello," },
       { t: "p", text: "Thanks for confirming your subscription. Here's Forecourt in one line:" },
       { t: "quote", text: LINE },
-      { t: "p", text: "DealerWeb, the DMS, the manufacturer portal: they hold the book, and they do it well. They were never built for the person standing next to the car. Forecourt sits next to them and handles the floor work:" },
+      { t: "p", text: "Your CRM, the DMS, the manufacturer portal: they hold the book, and they do it well. They were never built for the person standing next to the car. Forecourt sits next to them and handles the floor work:" },
       {
         t: "tiles",
         items: [

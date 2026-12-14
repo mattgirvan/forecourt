@@ -40,7 +40,7 @@ function TermsPage() {
           A licence to use a Forecourt desk for the package you pay for (site, franchise, or group), plus
           the setup work to put your name, colours, stock ingest, and staff logins on it. We own the
           software. You own your data, your logo, and your customer records. Manufacturer names and logos
-          stay with their owners. We are not affiliated with Škoda, Audi, Volkswagen, or any other franchise.
+          stay with their owners. We are not affiliated with any vehicle manufacturer or franchise.
         </p>
 
         <h2>Packages</h2>

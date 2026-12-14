@@ -1,3 +1,4 @@
+import { dedupe, recordFunnelEvent } from "@/lib/server/funnel-events";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { env } from "@/lib/env.server";
@@ -81,6 +82,16 @@ export const Route = createFileRoute("/api/stripe/webhook")({
             // Thank-you email. Gated by EMAIL_MODE (unset = off) and deduped
             // in email_log, so Stripe retries never send it twice.
             onPaid: async (order, session, event) => {
+              // Funnel: checkout paid. Runs on retries too (already paid), and
+              // the dedupe key on the Stripe session id keeps it to one row.
+              // recordFunnelEvent never throws.
+              await recordFunnelEvent({
+                event: "checkout_done",
+                tenantId: order.tenant_id ?? null,
+                userId: order.user_id ?? null,
+                metadata: { plan: order.plan, kind: order.kind ?? undefined, mode: session.mode ?? undefined },
+                dedupeKey: dedupe.checkoutDone(session.id),
+              });
               await sendThankYouEmail({
                 order,
                 stripeLivemode: typeof event.livemode === "boolean" ? event.livemode : null,

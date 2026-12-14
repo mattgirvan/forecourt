@@ -17,8 +17,16 @@
   --color-accent: #c8ccd4;
   --color-accent-fg: #0a0b0a;
   --color-ok: #8fbf9a;
-  --color-warn: #c9b07a;
+  --color-warn: var(--color-amber);
   --color-bad: #c9897a;
+
+  /* The one marketing amber. Everything outside the signed-in app points here. */
+  --color-amber: #d9a24b;
+  --color-amber-ink: #20160a;
+  --color-amber-hover: color-mix(in srgb, var(--color-amber) 88%, white);
+  --color-amber-soft: color-mix(in srgb, var(--color-amber) 55%, white);
+  --color-amber-wash: color-mix(in srgb, var(--color-amber) 14%, transparent);
+  --color-amber-line: color-mix(in srgb, var(--color-amber) 38%, transparent);
 
   --radius-xs: 10px;
   --radius-sm: 16px;
@@ -216,8 +224,6 @@
   --line: #e1e4de;
   --steel: #5c6a63;
   --mist: #94a39b;
-  --brass: #b98b4e;
-  --brass-tint: #ebd4a0;
   --danger: #a23b2e;
   --danger-bg: #f6e1dd;
   --moss: #3c7a4c;
@@ -230,8 +236,8 @@
   --shell-text: #ffffff;
   --shell-text-dim: #c3cbd1;
   --shell-text-faint: #8d9ba4;
-  --shell-accent: #d9a24b;
-  --shell-accent-ink: #20160a;
+  --shell-accent: var(--color-amber);
+  --shell-accent-ink: var(--color-amber-ink);
   --shell-glass-bg: rgba(255, 255, 255, 0.14);
   --shell-glass-border: rgba(255, 255, 255, 0.22);
   --shell-glass-shadow:
@@ -584,7 +590,7 @@
   max-width: none;
   padding: 0 14px;
   border-radius: 999px;
-  background: color-mix(in srgb, #d9a24b 88%, rgba(255, 255, 255, 0.18));
+  background: color-mix(in srgb, var(--color-amber) 88%, rgba(255, 255, 255, 0.18));
   color: #20160a;
   font-size: 12px;
   font-weight: 700;
@@ -661,12 +667,12 @@
   100% {
     box-shadow:
       var(--shell-float-shadow),
-      0 0 0 0 rgba(217, 162, 75, 0.45);
+      0 0 0 0 color-mix(in srgb, var(--color-amber) 45%, transparent);
   }
   50% {
     box-shadow:
       var(--shell-float-shadow),
-      0 0 0 8px rgba(217, 162, 75, 0);
+      0 0 0 8px color-mix(in srgb, var(--color-amber) 0%, transparent);
   }
 }
 
@@ -804,8 +810,8 @@
 
 /* Marketing amber CTA (desk .cta-amber vars live under .desk-shell only). */
 .cta-amber {
-  background: #d9a24b !important;
-  color: #20160a !important;
+  background: var(--color-amber) !important;
+  color: var(--color-amber-ink) !important;
   border-color: rgba(255, 255, 255, 0.35) !important;
 }
 .cta-amber:hover {
@@ -932,7 +938,7 @@
 .scene-select.is-mgmt {
   background: color-mix(in srgb, var(--shell-accent) 20%, transparent);
   border-color: color-mix(in srgb, var(--shell-accent) 55%, transparent);
-  color: #f3d9a8;
+  color: var(--color-amber-soft);
 }
 .scene-select.is-pressed {
   transform: scale(0.97);
@@ -1258,7 +1264,7 @@
   border-radius: 999px;
   background: var(--wash-amber-bg);
   border: 1px solid var(--wash-amber-border);
-  color: #f3d9a8;
+  color: var(--color-amber-soft);
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 600;
@@ -1358,7 +1364,7 @@
   border-radius: 20px;
   padding: 3px 9px;
   background: color-mix(in srgb, var(--shell-accent) 22%, #181a18);
-  color: #f3c87a;
+  color: var(--color-amber-soft);
   transition:
     background 260ms ease,
     color 260ms ease;
@@ -4494,7 +4500,7 @@
   border-color: var(--wash-amber-border);
 }
 .scene-site-stat.is-amber .scene-site-stat-label {
-  color: #f3c87a;
+  color: var(--color-amber-soft);
 }
 @media (prefers-reduced-motion: reduce) {
   .scene-transit-pill,
@@ -4687,8 +4693,8 @@
   --shell-text: #ffffff;
   --shell-text-dim: #c3cbd1;
   --shell-text-faint: #8d9ba4;
-  --shell-accent: #d9a24b;
-  --shell-accent-ink: #20160a;
+  --shell-accent: var(--color-amber);
+  --shell-accent-ink: var(--color-amber-ink);
   --shell-nav-border: rgba(255, 255, 255, 0.12);
   --hiw-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --hiw-dur: 500ms;
@@ -5003,9 +5009,9 @@
   white-space: nowrap;
 }
 .hiw-chip[data-tone="action"] {
-  background: rgba(217, 162, 75, 0.16);
-  border-color: rgba(217, 162, 75, 0.45);
-  color: #f2c983;
+  background: color-mix(in srgb, var(--color-amber) 16%, transparent);
+  border-color: color-mix(in srgb, var(--color-amber) 45%, transparent);
+  color: var(--color-amber-soft);
 }
 .hiw-chip[data-tone="done"] {
   background: rgba(75, 168, 46, 0.16);

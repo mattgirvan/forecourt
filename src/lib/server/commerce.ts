@@ -1,3 +1,4 @@
+import { dedupe, recordFunnelEvent } from "@/lib/server/funnel-events";
 import { clampSiteCount } from "@/lib/plan-shape";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
@@ -507,6 +508,14 @@ export const startCheckout = createServerFn({ method: "POST" })
       .update({ stripe_session_id: session.id })
       .eq("id", orderId);
     if (linkError) console.error("[payments] could not record the checkout session on order", orderId, linkError.message);
+    // Funnel: a Stripe Checkout page was created for this site. Never throws.
+    await recordFunnelEvent({
+      event: "checkout_started",
+      tenantId: data.tenantId,
+      userId,
+      metadata: { plan: data.plan, billing: data.billing, kind, site_count: siteCount },
+      dedupeKey: dedupe.checkoutStarted(session.id),
+    });
     return { url: session.url, message: null as string | null };
   });
 
