@@ -71,9 +71,8 @@ function store(): Store | null {
 
 /**
  * The address to return to after sign-in. Reads "next" from the /login
- * address and remembers it for this tab, so a round trip that comes back to
- * a bare /login (Google, or the email link) still finds it. Falls back to
- * /account.
+ * address and remembers it for this tab, so a round trip that comes back
+ * without it (Google) still finds it. Falls back to /account.
  */
 export function returnPathForSignIn(search: string, s: Store | null = store()): string {
   const fromUrl = safeReturnPath(new URLSearchParams(search).get("next"));
@@ -85,11 +84,18 @@ export function returnPathForSignIn(search: string, s: Store | null = store()): 
     }
     return fromUrl;
   }
-  try {
-    const saved = safeReturnPath(s?.getItem(RETURN_KEY));
-    if (saved) return saved;
-  } catch {
-    /* ignore */
+  // The saved address is only used when this load is a return from Google
+  // (?code=) or from the email link (?token_hash=). A plain visit to /login
+  // later in the same tab starts fresh.
+  const q = new URLSearchParams(search);
+  const returning = q.has("code") || q.has("token_hash") || q.has("token");
+  if (returning) {
+    try {
+      const saved = safeReturnPath(s?.getItem(RETURN_KEY));
+      if (saved) return saved;
+    } catch {
+      /* ignore */
+    }
   }
   return "/account";
 }

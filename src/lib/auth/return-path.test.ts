@@ -121,6 +121,11 @@ describe("returnPathForSignIn", () => {
       "/account?plan=franchise&billing=trial",
     );
   });
+  it("does not reuse a saved plan on a later plain visit to /login", () => {
+    const s = memStore();
+    returnPathForSignIn("?next=" + encodeURIComponent("/account?plan=franchise&billing=trial"), s);
+    assert.equal(returnPathForSignIn("", s), "/account");
+  });
   it("falls back to plain /account with nothing saved", () => {
     assert.equal(returnPathForSignIn("", memStore()), "/account");
     assert.equal(returnPathForSignIn("", null), "/account");
@@ -130,7 +135,7 @@ describe("returnPathForSignIn", () => {
     assert.equal(returnPathForSignIn("?next=https%3A%2F%2Fevil.example", s), "/account");
     assert.equal(s.has(RETURN_KEY), false);
     s.setItem(RETURN_KEY, "//evil.example");
-    assert.equal(returnPathForSignIn("", s), "/account");
+    assert.equal(returnPathForSignIn("?code=abc", s), "/account");
   });
   it("a new valid next replaces an older saved one", () => {
     const s = memStore();
@@ -139,7 +144,7 @@ describe("returnPathForSignIn", () => {
       "?next=" + encodeURIComponent("/account?plan=group&billing=subscription"),
       s,
     );
-    assert.equal(returnPathForSignIn("", s), "/account?plan=group&billing=subscription");
+    assert.equal(returnPathForSignIn("?code=abc", s), "/account?plan=group&billing=subscription");
   });
   it("clearReturnPath forgets the saved plan", () => {
     const s = memStore();
