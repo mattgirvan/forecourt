@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { AfterYouPayStrip } from "@/components/journey/after-you-pay";
 import { PLANS, gbpPence } from "@/lib/catalog";
 import { HOME_SEO, homeJsonLd, pageHead } from "@/lib/seo";
+import { DemoTrialButtons, DemoTrialBand, TrialNote } from "@/components/demo-trial-cta";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -137,10 +138,17 @@ function Home() {
         >
           Not another stock system. It ties into the one you already pay for, and does the floor work that system never did.
         </p>
-        <div className="rise mt-9 flex flex-wrap justify-center gap-3" style={{ animationDelay: "260ms" }}>
-          <Button variant="secondary" className="rounded-full" asChild>
-            <Link to="/how">How it works</Link>
-          </Button>
+        <div className="rise mt-9" style={{ animationDelay: "260ms" }}>
+          <DemoTrialButtons />
+          <TrialNote className="mt-4" />
+          <div className="mt-3">
+            <Link
+              to="/how"
+              className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted underline-offset-4 hover:text-fg hover:underline"
+            >
+              How it works <ArrowRight aria-hidden className="size-4" />
+            </Link>
+          </div>
         </div>
         <div
           className="rise mx-auto mt-14 max-w-5xl overflow-hidden rounded-[2rem] border border-line shadow-soft sm:rounded-[2.5rem]"
@@ -276,6 +284,8 @@ function Home() {
           </div>
         </Reveal>
       </section>
+
+      <DemoTrialBand id="demo" />
 
       <section id="start" className="mx-auto max-w-5xl px-4 py-20 sm:px-6 sm:py-28">
         <Reveal className="text-center">

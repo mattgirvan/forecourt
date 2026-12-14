@@ -10,6 +10,7 @@ import { DoorsOneLiner } from "@/components/trust/doors-map";
 import { SeatMatrix } from "@/components/trust/seat-matrix";
 import { LEGAL } from "@/lib/legal";
 import { pageHead } from "@/lib/seo";
+import { BookDemoButton, DemoTrialBand, TRIAL_START } from "@/components/demo-trial-cta";
 
 export const Route = createFileRoute("/pricing")({
   component: PricingPage,
@@ -33,6 +34,17 @@ export function PricingPage() {
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-base text-muted">
             A 60-day trial exists for one site. Franchise and group are a 12-month subscription.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <BookDemoButton />
+            <Button variant="secondary" className="rounded-full" asChild>
+              <Link to="/account" search={TRIAL_START}>
+                Start the 60-day trial: {gbpPence(PLANS.site.trialPence!)}
+              </Link>
+            </Button>
+          </div>
+          <p className="mx-auto mt-4 max-w-md text-[13px] leading-relaxed text-muted">
+            The {gbpPence(PLANS.site.trialPence!)} comes off the setup if you stay.
           </p>
         </Reveal>
 
@@ -99,6 +111,8 @@ export function PricingPage() {
         title="Group or franchise pricing can need a conversation."
         body="If the cards do not quite fit, send a short note. We will reply from hello@forecourt.me."
       />
+
+      <DemoTrialBand id="pricing-demo" />
 
       <NewsletterBlock id="pricing-updates" eyebrow="Not ready to pick yet?" title="Hear about pricing changes first." />
 
