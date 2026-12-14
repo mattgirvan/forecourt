@@ -76,6 +76,7 @@ Do not create a `northwind-host` role. That is `host`, on that site, with franch
    5. `0005_sites.sql` (sites, staff_sites, staff_users.all_sites, site policies)
    6. `0006_sites_admin.sql` (site status and archive, my_site_list, my_site_access, admin staff site tools)
    7. `0007_forecourt_events.sql` (forecourt_link, forecourt_events queue, signed posts to Forecourt)
+   8. `0008_first_deal_logged.sql` (tells Forecourt once, the first time this desk logs a deal; needs 0007)
 4. Authentication: enable magic link. Add the site URL (`https://desk...`).
 5. Insert staff:
 
