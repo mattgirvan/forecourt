@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="device-desktop">
+<html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <meta
@@ -7,141 +7,129 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#000000" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
-    <meta name="apple-mobile-web-app-title" content="{{APP_NAME}}" />
-    <title>Add {{APP_NAME}} to your Home Screen</title>
-    <link rel="manifest" href="/__grok/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/__grok/icon-180.png" />
+    <meta name="theme-color" content="#0a0b0a" />
+    <meta name="robots" content="noindex" />
+    <meta name="apple-mobile-web-app-title" content="Forecourt" />
+    <title>Add Forecourt to your Home Screen</title>
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+    />
     <link rel="stylesheet" href="/__grok/install/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <header class="brand">
+        <a href="{{APP_URL}}" class="brand-link">
+          <img
+            src="/brand/lockup-dark.svg"
+            width="150"
+            height="34"
+            alt="Forecourt"
+          />
+        </a>
+      </header>
+
+      <main class="content">
+        <div class="intro">
+          <h1>Add Forecourt to your Home Screen</h1>
+          <p class="lead">
+            Keep Forecourt one tap away, like an app. Pick your phone below and
+            follow the steps.
+          </p>
+        </div>
+
+        <div class="guides">
+          <section class="guide guide-ios" aria-labelledby="ios-title">
+            <h2 id="ios-title">iPhone or iPad <span class="guide-sub">in Safari</span></h2>
+            <ol class="steps">
+              <li class="step">
+                <img
+                  class="step-img"
+                  src="/__grok/install/assets/homescreen/iphone-share.svg"
+                  width="236"
+                  height="230"
+                  alt="An iPhone in Safari. The Share button, a square with an arrow pointing up, is highlighted in the bottom bar."
+                />
+                <p class="step-text">
+                  <span class="step-num" aria-hidden="true">1</span>
+                  <span>Open Forecourt in Safari and tap the <strong>Share</strong> button. On iPhone it is in the bottom bar. On iPad it is in the top bar.</span>
+                </p>
+              </li>
+              <li class="step">
+                <img
+                  class="step-img"
+                  src="/__grok/install/assets/homescreen/iphone-add.svg"
+                  width="236"
+                  height="230"
+                  alt="The iPhone Share menu is open. The Add to Home Screen row, with a plus in a square, is highlighted."
+                />
+                <p class="step-text">
+                  <span class="step-num" aria-hidden="true">2</span>
+                  <span>Scroll down the list, tap <strong>Add to Home Screen</strong>, then tap <strong>Add</strong>.</span>
+                </p>
+              </li>
+            </ol>
+          </section>
+
+          <section class="guide guide-android" aria-labelledby="android-title">
+            <h2 id="android-title">Android <span class="guide-sub">in Chrome</span></h2>
+            <ol class="steps">
+              <li class="step">
+                <img
+                  class="step-img"
+                  src="/__grok/install/assets/homescreen/android-menu.svg"
+                  width="236"
+                  height="230"
+                  alt="An Android phone in Chrome. The menu button, three dots in the top right corner, is highlighted."
+                />
+                <p class="step-text">
+                  <span class="step-num" aria-hidden="true">1</span>
+                  <span>Open Forecourt in Chrome and tap the <strong>menu</strong> button, the three dots in the top right corner.</span>
+                </p>
+              </li>
+              <li class="step">
+                <img
+                  class="step-img"
+                  src="/__grok/install/assets/homescreen/android-install.svg"
+                  width="236"
+                  height="230"
+                  alt="The Chrome menu is open on Android. The Install app row is highlighted."
+                />
+                <p class="step-text">
+                  <span class="step-num" aria-hidden="true">2</span>
+                  <span>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>, then confirm.</span>
+                </p>
+              </li>
+            </ol>
+          </section>
+        </div>
+
+        <p class="back">
+          <a class="back-link" href="{{APP_URL}}">Back to Forecourt</a>
+        </p>
+      </main>
+
+      <footer class="foot">
+        <p>Forecourt sits beside your CRM.</p>
+      </footer>
+    </div>
     <script>
       (function () {
         var ua = navigator.userAgent || "";
         var touch = navigator.maxTouchPoints || 0;
-        var isiPad = /iPad/.test(ua) || (/Macintosh/.test(ua) && touch > 1);
-        var isiPhone = /iPhone|iPod/.test(ua);
-        var isIOS = isiPhone || isiPad;
-        var isAndroid = /Android/i.test(ua);
-        var isAndroidPhone = isAndroid && /Mobile/i.test(ua);
-        var isAndroidTablet = isAndroid && !/Mobile/i.test(ua);
-        var minSide = Math.min(screen.width || 0, screen.height || 0);
-        var maxSide = Math.max(screen.width || 0, screen.height || 0);
-
-        var type = "desktop";
-        if (isiPhone) type = "phone";
-        else if (isiPad || isAndroidTablet) type = "tablet";
-        else if (isAndroidPhone) type = "phone";
-        else if (touch > 0 && minSide > 0 && minSide <= 500) type = "phone";
-        else if (touch > 0 && minSide > 500 && maxSide <= 1400) type = "tablet";
-
-        var iosMajor = null;
-        var osToken = null;
-        var safariToken = null;
-        var iphoneOs = ua.match(/iPhone OS (\d+)[._]/);
-        var ipadOs = ua.match(/CPU OS (\d+)[._](\d+) like Mac OS X/);
-        var safariVer = ua.match(/Version\/(\d+)[._]/);
-        if (iphoneOs) osToken = parseInt(iphoneOs[1], 10);
-        else if (ipadOs) osToken = parseInt(ipadOs[1], 10);
-        if (isIOS && safariVer) safariToken = parseInt(safariVer[1], 10);
-        if (osToken != null || safariToken != null) {
-          iosMajor = Math.max(osToken || 0, safariToken || 0);
-        }
-
         var root = document.documentElement;
-        var classes = ["device-" + type];
-        if (iosMajor != null) {
-          root.dataset.ios = String(iosMajor);
-          classes.push(iosMajor >= 27 ? "ios-27-plus" : "ios-below-27");
+        if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && touch > 1)) {
+          root.classList.add("on-ios");
+        } else if (/Android/i.test(ua)) {
+          root.classList.add("on-android");
         }
-        root.className = classes.join(" ");
       })();
     </script>
-  </head>
-  <body>
-    <div class="page">
-      <header class="powered" aria-label="Powered by Grok">
-        <span class="powered-by">Powered by</span>
-        <span class="powered-brand">
-          <img
-            class="grok-logo"
-            src="/__grok/install/assets/homescreen/logo-grok.svg"
-            width="14"
-            height="14"
-            alt=""
-          />
-          <span class="powered-grok">Grok</span>
-        </span>
-      </header>
-
-      <main class="content">
-        <div class="ob" aria-hidden="true">
-          <img
-            class="ob-img ob-phone"
-            src="/__grok/install/assets/homescreen/ob-phone.png"
-            width="338"
-            height="294"
-            alt=""
-          />
-          <img
-            class="ob-img ob-ipad"
-            src="/__grok/install/assets/homescreen/ob-ipad.png"
-            width="634"
-            height="294"
-            alt=""
-          />
-        </div>
-
-        <section class="copy">
-          <h1>Add {{APP_NAME}} to your&nbsp;Home&nbsp;Screen</h1>
-
-          <div class="steps">
-            <p class="step step-tap step-ios27">
-              <span class="muted">Tap</span>
-              <span class="glass glass--icon" aria-hidden="true">
-                <img src="/__grok/install/assets/homescreen/glass-puzzle.svg" width="24" height="24" alt="" />
-              </span>
-              <span class="muted loc loc-phone">in the bottom bar, then</span>
-              <span class="muted loc loc-ipad">in the tool bar, then</span>
-              <span class="glass glass--icon" aria-hidden="true">
-                <img src="/__grok/install/assets/homescreen/glass-share.svg" width="24" height="24" alt="" />
-              </span>
-            </p>
-
-            <p class="step step-tap step-ios-legacy">
-              <span class="muted">Tap</span>
-              <span class="glass glass--icon" aria-hidden="true">
-                <img src="/__grok/install/assets/homescreen/glass-share.svg" width="24" height="24" alt="" />
-              </span>
-              <span class="muted loc loc-phone">in the bottom bar</span>
-              <span class="muted loc loc-ipad">in the tool bar</span>
-            </p>
-
-            <p class="step step-select">
-              <span class="muted">Select</span>
-              <span class="add-label">
-                <img
-                  class="plus-icon"
-                  src="/__grok/install/assets/homescreen/plus.svg"
-                  width="16"
-                  height="16"
-                  alt=""
-                />
-                <span class="add-text">Add to Home Screen</span>
-              </span>
-            </p>
-          </div>
-        </section>
-      </main>
-
-      <main class="content content-desktop">
-        <section class="copy">
-          <h1>Open this link on your iPhone&nbsp;or&nbsp;iPad</h1>
-          <p class="desktop-note">
-            This page shows how to add {{APP_NAME}} to an iOS Home Screen.
-          </p>
-          <a class="desktop-open" href="{{APP_URL}}">Open {{APP_NAME}}</a>
-        </section>
-      </main>
-    </div>
   </body>
 </html>
