@@ -479,7 +479,10 @@ test("rejects hosts that are not plain slugs", () => {
 
 test("renders install page markup", () => {
   const html = renderInstallPage("wild-race.grok.me", "/?install=1&platform=ios");
-  assert.match(html, /Add Wild Race to your/);
+  // Forecourt brands the install page itself, so the host slug is not used.
+  assert.match(html, /Add Forecourt to your/);
+  // No Grok branding in the page. The asset folder /__grok/ is only a path.
+  assert.doesNotMatch(html.replace(/\/__grok\//g, "/"), /grok/i);
   assert.match(html, /\/__grok\/install\/styles\.css/);
   assert.match(html, /href="\/"/);
   assert.equal(html.includes("{{APP_NAME}}"), false);
