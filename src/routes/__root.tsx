@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/react";
 import { ConfirmHost } from "@/components/ui/confirm-sheet";
 import { createRootRoute, HeadContent, Link, Outlet, Scripts } from "@tanstack/react-router";
 import { AuthProvider } from "@/lib/auth/provider";
@@ -106,6 +107,8 @@ export const Route = createRootRoute({
           <Outlet />
         </AuthProvider>
         <ConfirmHost />
+        {/* Vercel Web Analytics. Sends nothing until Web Analytics is enabled in the Vercel project. */}
+        <Analytics />
         <Scripts />
       </body>
     </html>
