@@ -66,11 +66,13 @@ export function DemoTrialBand({ id }: { id?: string }) {
   return (
     <section id={id} className="px-4 py-10 sm:px-6 sm:py-14">
       <div className="mx-auto max-w-3xl rounded-[1.75rem] border border-line bg-surface/90 px-6 py-9 text-center sm:px-9">
-        <p className="text-[13px] font-medium text-muted">See it on your own desk</p>
+        <p className="text-[13px] font-medium text-muted">A walkthrough with sample stock</p>
         <h2 className="mx-auto mt-2 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl">
-          See Forecourt in a 15-minute demo.
+          From missing keys to a car ready for photos
         </h2>
+        <p className="mx-auto mt-3 max-w-md text-sm text-muted">In 15 minutes, we’ll find a car, check who has the keys and update its photo status. No account or stock upload needed.</p>
         <DemoTrialButtons className="mt-6" />
+        <Link to="/contact" search={{ topic: "demo" }} hash="form" className="mt-4 inline-block text-sm underline underline-offset-4">Ask for another time</Link>
         <TrialNote className="mt-4" />
       </div>
     </section>

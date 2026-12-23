@@ -2,27 +2,24 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  CONTACT_ROLES,
-  CONTACT_SITES,
-  CONTACT_TOPICS,
-  contactBodySchema,
-} from "@/lib/contact";
+import { CONTACT_ROLES, CONTACT_SITES, CONTACT_TOPICS, contactBodySchema } from "@/lib/contact";
 import { SITE } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 const fieldClass =
   "flex h-11 w-full rounded-2xl border border-line bg-elevated px-4 text-sm text-fg outline-none transition-colors focus:border-line-strong focus:ring-2 focus:ring-accent/30";
 
-export function ContactForm() {
+export function ContactForm({ initialTopic = "other" }: { initialTopic?: string }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [dealership, setDealership] = useState("");
   const [role, setRole] = useState("");
   const [sites, setSites] = useState("");
-  const [topic, setTopic] = useState("");
-  const [message, setMessage] = useState("");
+  const [topic, setTopic] = useState(initialTopic);
+  const [message, setMessage] = useState(
+    initialTopic === "demo" ? "Could we arrange a 15-minute demo for our dealership?" : "",
+  );
   const [website, setWebsite] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,8 +53,8 @@ export function ContactForm() {
         body: JSON.stringify(parsed.data),
       });
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-      if (!res.ok || body.error) {
-        setError(body.error ?? "Could not send. Try again, or email " + SITE.email + ".");
+      if (!res.ok || body?.ok !== true || body.error) {
+        setError(body?.error ?? "Could not send. Try again, or email " + SITE.email + ".");
         return;
       }
       setDone(true);
@@ -71,13 +68,18 @@ export function ContactForm() {
   if (done) {
     return (
       <div
+        role="status"
         id="form"
         className="rounded-[1.75rem] border border-line bg-surface p-7 sm:p-9"
       >
         <p className="text-[13px] font-medium text-muted">Sent</p>
-        <h2 className="mt-2 text-2xl font-semibold tracking-tight">Thanks. We have it.</h2>
+        <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+          Thanks, we’ve received your enquiry.
+        </h2>
         <p className="mt-3 max-w-md text-[15px] leading-relaxed text-muted">
-          A note lands at {SITE.email}. We will reply to {email || "your work email"} when we can.
+          We’ll reply to {email}.{" "}
+          {topic === "demo" &&
+            "Your appointment is only booked once you receive a time confirmation."}
         </p>
       </div>
     );
@@ -88,6 +90,8 @@ export function ContactForm() {
       id="form"
       onSubmit={onSubmit}
       className="relative rounded-[1.75rem] border border-line bg-surface p-7 sm:p-9"
+      action="/contact"
+      method="post"
       noValidate
     >
       <div className="grid gap-5 sm:grid-cols-2">
@@ -112,16 +116,6 @@ export function ContactForm() {
             required
           />
         </Field>
-        <Field label="Phone" htmlFor="contact-phone" hint="Optional">
-          <Input
-            id="contact-phone"
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-          />
-        </Field>
         <Field label="Dealership / group" htmlFor="contact-dealership" required>
           <Input
             id="contact-dealership"
@@ -131,40 +125,6 @@ export function ContactForm() {
             onChange={(e) => setDealership(e.target.value)}
             required
           />
-        </Field>
-        <Field label="Role" htmlFor="contact-role" required>
-          <select
-            id="contact-role"
-            name="role"
-            className={fieldClass}
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-            required
-          >
-            <option value="">Pick one</option>
-            {CONTACT_ROLES.map((r) => (
-              <option key={r.value} value={r.value}>
-                {r.label}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Sites" htmlFor="contact-sites" required>
-          <select
-            id="contact-sites"
-            name="sites"
-            className={fieldClass}
-            value={sites}
-            onChange={(e) => setSites(e.target.value)}
-            required
-          >
-            <option value="">Pick one</option>
-            {CONTACT_SITES.map((r) => (
-              <option key={r.value} value={r.value}>
-                {r.label}
-              </option>
-            ))}
-          </select>
         </Field>
         <div className="sm:col-span-2">
           <Field label="What this is about" htmlFor="contact-topic" required>
@@ -190,7 +150,8 @@ export function ContactForm() {
             <textarea
               id="contact-message"
               name="message"
-              rows={5}
+              rows={4}
+              placeholder="What would you like to see or ask? Please leave out customer details."
               className={cn(fieldClass, "h-auto resize-y rounded-2xl py-3")}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -198,6 +159,55 @@ export function ContactForm() {
             />
           </Field>
         </div>
+        <details className="sm:col-span-2">
+          <summary className="cursor-pointer py-2 text-sm text-muted">
+            Add a phone number, role or site count (optional)
+          </summary>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            <Field label="Phone" htmlFor="contact-phone" hint="Optional">
+              <Input
+                id="contact-phone"
+                name="phone"
+                type="tel"
+                autoComplete="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </Field>
+            <Field label="Role" htmlFor="contact-role" hint="Optional">
+              <select
+                id="contact-role"
+                name="role"
+                className={fieldClass}
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+              >
+                <option value="">Not specified</option>
+                {CONTACT_ROLES.map((r) => (
+                  <option key={r.value} value={r.value}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Sites" htmlFor="contact-sites" hint="Optional">
+              <select
+                id="contact-sites"
+                name="sites"
+                className={fieldClass}
+                value={sites}
+                onChange={(e) => setSites(e.target.value)}
+              >
+                <option value="">Not specified</option>
+                {CONTACT_SITES.map((r) => (
+                  <option key={r.value} value={r.value}>
+                    {r.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+        </details>
       </div>
 
       {/* Honeypot: hidden from people, visible to naive bots. */}
@@ -214,14 +224,26 @@ export function ContactForm() {
         />
       </div>
 
-      {error ? <p className="mt-5 text-sm text-bad">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="mt-5 text-sm text-bad">
+          {error}
+        </p>
+      ) : null}
 
       <div className="mt-7 flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={busy} className="cta-amber rounded-full">
           {busy ? "Sending…" : "Send enquiry"}
         </Button>
         <p className="text-xs text-subtle">
-          Or write {SITE.email} if the form is stuck.
+          Or email{" "}
+          <a className="underline" href={`mailto:${SITE.email}`}>
+            {SITE.email}
+          </a>
+          . See our{" "}
+          <a className="underline" href="/privacy">
+            privacy notice
+          </a>
+          .
         </p>
       </div>
     </form>

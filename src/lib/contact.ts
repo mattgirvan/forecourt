@@ -14,6 +14,7 @@ export const CONTACT_SITES = [
 ] as const;
 
 export const CONTACT_TOPICS = [
+  { value: "demo", label: "Arrange a demo" },
   { value: "trial", label: "Trial questions" },
   { value: "group_pricing", label: "Group or franchise pricing" },
   { value: "special", label: "Special requirements" },
@@ -50,8 +51,8 @@ export const contactBodySchema = z.object({
     .optional()
     .transform((v) => (v && v.length ? v : "")),
   dealership: z.string().trim().min(1, "Dealership / group is required.").max(200),
-  role: z.enum(roleValues, { error: "Pick a role." }),
-  sites: z.enum(sitesValues, { error: "Pick how many sites." }),
+  role: z.enum(roleValues).or(z.literal("")).default(""),
+  sites: z.enum(sitesValues).or(z.literal("")).default(""),
   topic: z.enum(topicValues, { error: "Pick what this is about." }),
   message: z.string().trim().min(1, "Message is required.").max(5000),
   /** Honeypot. Bots that fill it get a silent success. */

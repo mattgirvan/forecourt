@@ -40,6 +40,7 @@ try {
     env,
     stdio: "inherit",
   });
+  execFileSync(process.execPath, ["scripts/enquiry-fixture.mjs"], { cwd, env, stdio: "inherit" });
   execFileSync(process.execPath, ["scripts/pilot-fixture.mjs"], { cwd, env, stdio: "inherit" });
 } finally {
   rmSync(cwd, { recursive: true, force: true });

@@ -1,3 +1,4 @@
+import { DEMO_BOOKING_URL } from "@/components/demo-trial-cta";
 import { useEffect, useState, type ComponentType } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Lockup } from "@/components/mark";
@@ -46,12 +47,12 @@ function SignedOutControls() {
     <>
       <Link
         to="/login"
-        className="hidden rounded-full px-3 py-1.5 text-[13px] text-muted hover:text-fg sm:inline"
+        className="rounded-full px-3 py-2.5 text-[13px] text-muted hover:text-fg"
       >
         Sign in
       </Link>
-      <Button size="sm" className="rounded-full" asChild>
-        <Link to="/account">Get started</Link>
+      <Button size="sm" className="hidden rounded-full sm:inline-flex" asChild>
+        <a href={DEMO_BOOKING_URL} target="_blank" rel="noopener">Book demo</a>
       </Button>
     </>
   );
