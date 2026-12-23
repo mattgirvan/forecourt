@@ -25,8 +25,7 @@ export function SiteFooter() {
           <div className="flex items-center">
             <Lockup />
           </div>
-          <p className="mt-2 text-sm text-muted">The screen on the sales desk.</p>
-          <p className="mt-2 text-[13px] text-muted">Built in Scotland for UK motor trade desks.</p>
+          <p className="mt-2 text-[13px] text-muted">Developed in Aberdeen for UK dealerships.</p>
           <p className="mt-2 text-[11px] leading-relaxed text-subtle">
             {LEGAL.who}. Not affiliated with any manufacturer. Sample stock on this site is
             fictional.

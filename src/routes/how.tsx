@@ -82,7 +82,7 @@ export function HowPage() {
             </Link>
             ,{" "}
             <Link to="/for/customer-live-track" className="text-fg underline-offset-4 hover:underline">
-              customer live track
+              customer order tracking
             </Link>
             .
           </p>
@@ -153,8 +153,8 @@ export function HowPage() {
                   )}
                   {p.id === "data" && (
                     <p className="text-sm leading-relaxed text-muted">
-                      Your cars stay yours. Nobody else can see them. A group still gets a database
-                      per site unless you are explicitly on the group contract.
+                      We keep your dealership’s records separate. If you have several sites,
+                      we’ll confirm how they share information under your contract.
                     </p>
                   )}
                   {p.id === "ingest" && (
@@ -179,8 +179,8 @@ export function HowPage() {
                   )}
                   {p.id === "ship" && (
                     <p className="text-sm leading-relaxed text-muted">
-                      Your own web address. Staff get a code to sign in. Then you’re live. Monthly
-                      billing starts here for a subscription, not at the first conversation.
+                      Your team signs in with a code at your dealership’s web address. For subscription
+                      billing dates, check the terms of your plan.
                     </p>
                   )}
                 </div>
