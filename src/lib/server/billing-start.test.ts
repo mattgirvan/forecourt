@@ -302,3 +302,28 @@ test("only a matching waiting subscription can reach the quantity check, and a f
     assert.deepEqual(f.calls, [["retrieve", "sub_1"]]);
   }
 });
+
+import { dailyReview } from "./billing-review.ts";
+
+test("daily snapshot keeps exceptions only and never exposes Stripe IDs", async () => {
+  const rows = await dailyReview([{ ...file, stripe_subscription_id: null, billing: "trial" }], [
+    { tenant_id: 8, kind: "Order", id: 11, session: "paid" },
+    { tenant_id: null, kind: "Order", id: 12, session: "cs_private" },
+  ], reader);
+  assert.equal(rows.checked, 3);
+  assert.equal(rows.incomplete, false);
+  assert.equal(rows.issues.length, 2);
+  assert.match(rows.issues[1].note, /Do not charge again/);
+  assert.doesNotMatch(JSON.stringify(rows), /cs_private/);
+});
+
+test("failed reads, truncated lists and timeouts cannot look complete", async () => {
+  const failed = await dailyReview([file], [], { ...reader, subscription: async () => { throw Error("private"); } });
+  assert.equal(failed.failures, 1);
+  assert.equal(failed.incomplete, true);
+  assert.doesNotMatch(JSON.stringify(failed), /private/);
+  assert.equal((await dailyReview([], [], reader, true)).incomplete, true);
+  const partial = await dailyReview([file], [], reader, false, () => true);
+  assert.equal(partial.checked, 0);
+  assert.equal(partial.incomplete, true);
+});

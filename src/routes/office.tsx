@@ -1,4 +1,4 @@
-import { BillingReview } from "@/components/office/billing-review";
+import { BillingReview, DailyBilling } from "@/components/office/billing-review";
 import { SkeletonCards } from "@/components/ui/skeleton";
 import { askConfirm } from "@/components/ui/confirm-sheet";
 import { PlanChangePanel } from "@/components/account/plan-change";
@@ -328,6 +328,7 @@ function OfficeInner() {
 
         {tab === "sites" && !search.id && token && (
           <div className="mt-6">
+            {me.role === "owner" && <DailyBilling token={token} />}
             <OfficeSiteBillingPanel token={token} />
           </div>
         )}

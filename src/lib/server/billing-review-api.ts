@@ -31,3 +31,15 @@ export const checkBilling = createServerFn({ method: "POST" })
     if (orders.data.length > limit || changes.data.length > limit) notes.push("Only the latest five pending records of each type were checked.");
     return { notes, at: new Date().toISOString() };
   });
+
+export const lastBillingReport = createServerFn({ method: "POST" })
+  .validator((d: { token: string }) => d)
+  .handler(async ({ data }) => {
+    const { team, role } = await actor(data.token);
+    if (!team || role !== "owner") throw new Error("Only owners can check billing.");
+    const sb = sbAdmin();
+    if (!sb) throw new Error("Report unavailable");
+    const { data: row, error } = await sb.from("daily_billing").select("checked_at, report").eq("singleton", true).maybeSingle();
+    if (error) throw new Error("Report unavailable");
+    return row ? { at: String(row.checked_at), report: row.report as import("./billing-review").DailyReport } : null;
+  });
