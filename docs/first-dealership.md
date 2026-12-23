@@ -59,3 +59,25 @@ Expect errors for the rejected amounts, dealership mismatch and forced queue out
 **Recovery rule** · If the queue fails, the tenant can already say trial while the order is pending. Hold provisioning. Check the matching order, tenant, amount and Stripe session before retrying the original event. After recovery require one paid order, one customer-visible paid stage and one kickoff message. Verify the deadline is still blank until owner acceptance. Never charge the customer again to repair a missing receipt.
 
 **Hosted evidence still required** · Record the isolated project and deployment IDs, sandbox delivery status and retry, test inbox receipt, test calendar confirmation, Desk access, restore result and operator sign-off. Record references only. Keep secrets and personal data out of the release notes.
+
+## Supabase budget and rehearsal · 23 December 2026
+
+Keep Aberdeen separate. Forecourt's trust page promises a separate project per dealership. Office stores orders and accounts. A Desk stores the dealership's stock. Never point a Desk at Office or at another Desk.
+
+| Monthly estimate in USD | Office | Dedicated paying Desks | Aberdeen | Estimate |
+| --- | --- | --- | --- | --- |
+| Current development | Free | 0 | Free | $0 |
+| Separate Forecourt Pro organisation | Micro | 0 | Original Free organisation | $25 |
+| First customer | Micro | 1 Micro | Original Free organisation | $35 |
+| Upgrade shared organisation instead | Micro | 1 Micro | Micro | $45 |
+
+Assume one $25 Pro subscription with $10 monthly compute credit, about $10 per full month of Micro compute per project, no paid extras, tax or usage overages. Compute is hourly. Recheck the invoice estimate before committing. If Aberdeen needs paid uptime and backups, the shared option may be worth the extra $10. Compare access and ownership before combining environments. Do not move projects or change billing without approval.
+
+1. Run `node --test scripts/pilot-schema.test.mjs` and `node scripts/rehearse-pilot.mjs` locally. The first test installs the pilot subset from scratch and reapplies the five release files. The second exercises the compiled webhook. Both use local PostgreSQL with simulated Auth. Neither proves hosted delivery.
+2. Before paying, check project transfer eligibility, current integrations, organisation roles and the backup and rollback plan. Confirm a delivery provider for Supabase Auth and an external test mailbox. Check Confirm email, secure email change, allowed redirects, sender domain and OTP lifetime. Review Supabase advisor warnings, including privileged functions, against intended caller roles.
+3. After approval, use a separate Pro organisation for Forecourt if Aberdeen stays Free. Transfer Office only after a verified backup and recovery check. Recheck sign-in, project access, integrations and configuration after any transfer. Moving Office out of Free should release a Free slot. Check the actual quota before using it for an isolated rehearsal. Do not put real dealer records there.
+4. For a hosted run use two disposable, empty projects, one Office and one Desk. One can use a freed Free slot. Budget about $0.33 per additional Micro for 24 hours plus usage. Remove temporary resources after recording results and confirming deletion authority. Branch compute is outside the spend cap. Check billing afterwards.
+5. Branches rebuild from migration history. At review Office had zero recorded migrations. Never assume a branch has the deployed schema. The local test lists the baseline for the payment subset only. Compare the full deployed schema before a hosted run. Keep external mail, jobs and callbacks isolated. Verify service privileges, RLS, a synthetic owner and denial of access by a second dealer. Test the Desk release separately using its manifest. Do not run the Office baseline on an existing database.
+6. Use the sandbox event for delivery and retry evidence. The live-session guard deliberately blocks actual Desk creation and trial acceptance for test sessions. Exercise the disposable Desk separately. Keep live intake closed until the hosted checks, recovery test and production review pass.
+
+[Pricing](https://supabase.com/pricing) · [Compute](https://supabase.com/docs/guides/platform/manage-your-usage/compute) · [Transfer](https://supabase.com/docs/guides/platform/project-transfer) · [Branches](https://supabase.com/docs/guides/deployment/branching) · [Auth email](https://supabase.com/docs/guides/auth/auth-smtp)

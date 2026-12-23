@@ -1,3 +1,4 @@
+import { deskInstallStep, deskPreviewCheck } from "./desk-install.ts";
 import { BRANDS, type BrandId } from "@/lib/brands";
 import { SITE } from "@/lib/site";
 import { multiBrand, shapeGaps } from "@/lib/plan-shape";
@@ -395,10 +396,11 @@ Forecourt creates private \`mattgirvan/desk-${pack.slug}\` from the template and
 
 ## Still do by hand (Phase 2+)
 
-1. New Supabase \`forecourt-${pack.slug}\`. Paste migrations \`0001\` to \`0007\` in order, enable pg_net, then the desk link steps in \`supabase/desk-link-setup.sql\`. No sites backfill on a new desk.
-2. Insert staff_users from the pack. Magic link. Site URL = preview then their domain.
-3. Vercel → link \`mattgirvan/desk-${pack.slug}\`, custom domain \`${pack.domain || "desk.…"}\`.
-4. Put the preview URL back on the order. Stage → Preview. They click around. Then Live.
+1. Create a new Supabase project \`forecourt-${pack.slug}\` only after checking for an existing project for this order. Stop on a name conflict. Never reuse another dealership or the Forecourt office database.
+2. ${deskInstallStep} No sites backfill on a new desk.
+3. Configure sign-in email delivery, the site URL and allowed redirects for the preview and approved domain.
+4. Link Vercel to \`mattgirvan/desk-${pack.slug}\` with this project's credentials. Custom domain \`${pack.domain || "desk.…"}\`.
+5. ${deskPreviewCheck} Record the preview URL on the order. Wait for owner acceptance before starting the trial.
 `;
 }
 

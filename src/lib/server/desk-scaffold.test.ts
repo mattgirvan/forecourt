@@ -211,3 +211,16 @@ it("resumes after an interrupted tenant write without creating another repo or t
     else process.env.GH_TEMPLATE_TOKEN = oldToken;
   }
 });
+
+describe("downloadable build brief", () => {
+  it("keeps the full install and preview checks in sync with Office", async () => {
+    const { buildBriefMarkdown, emptyPack } = await import("../build.ts");
+    const brief = buildBriefMarkdown({ ...emptyPack(), slug: "fiction" }, {
+      tenantId: 42, plan: "site", billing: "trial",
+    });
+    const steps = nextHumanSteps("fiction", "");
+    assert.ok(brief.includes(steps[1]!));
+    assert.match(brief, /survive a reload/);
+    assert.doesNotMatch(brief, /to `0007`/);
+  });
+});
