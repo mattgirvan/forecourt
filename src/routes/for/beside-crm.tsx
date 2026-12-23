@@ -2,9 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PhrasePage } from "@/components/for/phrase-page";
 import { pageHead } from "@/lib/seo";
 
-const TITLE = "Motor trade desk beside your CRM | Forecourt";
-const DESCRIPTION =
-  "Car dealer floor software beside your CRM for UK motor trade desks: key locator, photo status, car location, and customer live track.";
+const TITLE = "Stock imports and dealership systems | Forecourt";
+const DESCRIPTION = "See what you can import from a dealership stock file and what to check before arranging a manufacturer feed.";
 
 export const Route = createFileRoute("/for/beside-crm")({
   component: BesideCrmPage,
@@ -19,15 +18,13 @@ export const Route = createFileRoute("/for/beside-crm")({
 function BesideCrmPage() {
   return (
     <PhrasePage
-      eyebrow="Beside your CRM"
-      h1="Beside your CRM, not instead of it"
-      lead="Your CRM keeps the book. Forecourt keeps the floor moving. Stock book and deal paperwork stay where they are. The gaps the floor feels every day get a desk screen next to the system you already pay for."
+      eyebrow="Stock imports"
+      h1="Start with the stock file you already use"
+      lead="For a first conversation, the column headings are enough. Please leave out customer details and vehicle identifiers."
       points={[
-        { title: "Universal smart key locator" },
-        { title: "Car photo status" },
-        { title: "Where the car is (factory, boat, compound, yard)" },
-        { title: "Customer live order track and customer to-do list" },
-        { title: "Staff to-dos, hosts and progressors, daily digests" },
+        { title: "What can we bring across?", line: "We’ll look at the Excel or CSV export with you and confirm which fields match the stock list." },
+        { title: "What will staff update?", line: "Agree where your team will record preparation work and who will maintain those details." },
+        { title: "Can we use a manufacturer feed?", line: "Let us know the brand and system. We’ll confirm compatibility and costs before you commit." },
       ]}
       ctaLabel="Book a 15-minute demo"
       links={[

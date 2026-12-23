@@ -82,8 +82,7 @@ export function PhrasePage({ photoDemo, eyebrow, h1, lead, points, ctaLabel, lin
         </p>
 
         <p className="mx-auto mt-14 max-w-md text-center text-[11px] leading-relaxed text-subtle">
-          Forecourt is a UK motor trade floor product for franchise and group desks. It is not a
-          consumer car marketplace.
+          Forecourt is for UK dealerships. For enquiries about a particular vehicle, please contact the selling dealer.
         </p>
       </section>
     </SiteShell>

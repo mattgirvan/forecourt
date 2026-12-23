@@ -267,8 +267,8 @@ function TeamScene() {
         <SceneCopy
           id="scene-team-title"
           eyebrow="Team"
-          title="Manage your team and assign roles"
-          line="Add your people and decide who sees what. A promotion takes one click, not a meeting."
+          title="Choose who can see each part of a deal"
+          line="Give a new starter access to their work and review their permissions when they change roles."
         />
       }
     >
@@ -447,8 +447,8 @@ function StockScene() {
         <SceneCopy
           id="scene-stock-title"
           eyebrow="Stock"
-          title="Easily manage stock location and progress"
-          line="Every car, where it is, and where the keys went. Fewer laps of the car park."
+          title="Plan tomorrow’s viewings"
+          line="Check the latest location on the stock list before you arrange for a car to be brought round."
         />
       }
     >
@@ -654,8 +654,8 @@ function CustomerScene() {
         <SceneCopy
           id="scene-customer-title"
           eyebrow="Customer view"
-          title="Customers automatically stay up to date"
-          line="Their order moves when the car does. The phone rings less, and nobody has to ring the port."
+          title="What the buyer sees after ordering"
+          line="An order can show that a car has reached the UK even while you’re waiting for a delivery date."
         />
       }
     >
@@ -775,8 +775,8 @@ function NudgeScene() {
         <SceneCopy
           id="scene-nudge-title"
           eyebrow="Nudges"
-          title="A nudge before handover goes sideways"
-          line="If a customer still has jobs to do the day before, the desk gets a prompt and a one-tap message. No awkward Saturday mornings."
+          title="Check tomorrow’s collections"
+          line="If there’s paperwork outstanding, you can see what’s missing and send the customer a reminder."
         />
       }
     >
@@ -805,7 +805,7 @@ function NudgeScene() {
             <div className={cn("dealer-nudge-banner scene-nudge scene-swap", !done && "is-on")}>
               <AlertTriangle size={18} className="shrink-0" color="#F3B4A8" />
               <div className="dealer-nudge-banner__body">
-                Handover is in 18 hours and Priya still has 2 outstanding tasks. Worth a nudge.
+                Priya collects her car in 18 hours. She still has two things to complete.
               </div>
               <span ref={ctaRef} className={cn("dealer-nudge-banner__cta", stage === 2 && "is-pressed", sent && "is-sent")}>
                 Message customer
@@ -940,8 +940,8 @@ function ChaseScene() {
         <SceneCopy
           id="scene-chase-title"
           eyebrow="To-Do and daily digest"
-          title="Chases stay put until someone ticks them off"
-          line="PX V5s and promises sit on the to-do list and in the 8am digest. Tick it once and it stops asking."
+          title="Follow up on a part-exchange"
+          line="If a customer is bringing their V5C in later, keep it on your morning list until you’ve received it."
         />
       }
     >
@@ -1156,8 +1156,8 @@ function QuoteScene() {
         <SceneCopy
           id="scene-quote-title"
           eyebrow="Quotes"
-          title="Turn a quick brief into a proper proposal"
-          line="Type what the customer told you. The cars and the story fill themselves in. The figures are yours to type, same as always."
+          title="Put together a shortlist"
+          line="Use the customer’s preferences to draft a proposal, then check the cars and add your figures."
         />
       }
     >
@@ -1252,7 +1252,7 @@ function QuoteScene() {
           <div className="scene-quote-dialog">
             <div className="text-[15px] font-bold">Fill story from brief</div>
             <div className="scene-compact-hide mt-1 text-[12px] leading-snug text-[var(--shell-text-faint)]">
-              Stock cars seed the rows. The brief writes the story. Finance on the form is left alone.
+              Review the suggested cars before entering the finance figures.
             </div>
             <div className="mt-2.5">
               <div className="scene-quote-label">Stock cars (optional)</div>
@@ -1428,8 +1428,8 @@ function OverviewScene() {
         <SceneCopy
           id="scene-overview-title"
           eyebrow="Overview"
-          title="See how every month went, and who sold what"
-          line="Pick a month and the deliveries add themselves up, per salesperson. Commission night gets a lot shorter."
+          title="Review monthly deliveries"
+          line="Select a month to check which cars each member of the team delivered."
         />
       }
     >
@@ -1597,8 +1597,8 @@ function TransitScene() {
         <SceneCopy
           id="scene-transit-title"
           eyebrow="Stock in transit"
-          title="Know where every car is before it lands"
-          line="At port, on the lorry, then in stock. Everyone sees the same status, so nobody has to ring the depot."
+          title="Planning for incoming stock"
+          line="Check which cars are still in transit and which have arrived for preparation."
         />
       }
     >
@@ -1721,8 +1721,8 @@ function PayScene() {
         <SceneCopy
           id="scene-pay-title"
           eyebrow="Sales tracker"
-          title="An example of what the sales tracker can show: this month's pay, and what it takes to reach the next band"
-          line="Example figures, for illustration."
+          title="How close are you to the next pay band?"
+          line="This example shows how another delivery could affect commission."
         />
       }
     >
@@ -1894,8 +1894,8 @@ function GroupScene() {
         <SceneCopy
           id="scene-group-title"
           eyebrow="Groups and franchises"
-          title="Run every site from one Office"
-          line="Switch site and the numbers follow. Stock, deals and Roles stay separate per site, with one login for the group."
+          title="Review another branch"
+          line="Choose a branch to see its own stock, deals and staff permissions."
         />
       }
     >

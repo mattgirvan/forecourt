@@ -350,7 +350,7 @@ export function Email({ doc }: { doc: EmailDoc }) {
                           <tbody>
                             <tr>
                               <td style={{ borderTop: `1px solid ${C.line}`, paddingTop: "18px", fontFamily: FONT, fontSize: "13px", lineHeight: "20px", color: C.foot }}>
-                                <p style={{ margin: "0 0 6px" }}>Built in Scotland for UK motor trade desks.</p>
+                                <p style={{ margin: "0 0 6px" }}>Forecourt is based in Aberdeen, Scotland.</p>
                                 <p style={{ margin: "0 0 6px" }}>Forecourt, 279 Clifton Road, Aberdeen, AB24 4HL</p>
                                 {footer === "list" ? (
                                   <p style={{ margin: 0 }}>

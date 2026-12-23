@@ -38,11 +38,11 @@ export const INGEST = [
 export type IngestId = (typeof INGEST)[number]["id"];
 
 export const PROVISION = [
-  { id: "brand", n: "01", title: "Your colours", body: "Logo, name, phone, website." },
-  { id: "config", n: "02", title: "Your desk", body: "Same desk, your name. On the order you switch what you need." },
-  { id: "data", n: "03", title: "Your stock", body: "A private list of cars. Not mixed with anyone else." },
-  { id: "ingest", n: "04", title: "How cars come in", body: "Spreadsheet to start. Live feed if you have one; that feed also updates the customer." },
-  { id: "ship", n: "05", title: "Go live", body: "Your link. Staff sign in with a code." },
+  { id: "brand", n: "01", title: "Your colours", body: "We’ll add your logo and contact details." },
+  { id: "config", n: "02", title: "Your desk", body: "Tell us which features each team will use." },
+  { id: "data", n: "03", title: "Your stock", body: "We’ll set up a separate stock list for your dealership." },
+  { id: "ingest", n: "04", title: "How cars come in", body: "Start with a spreadsheet. We can also check whether your feed supports order updates." },
+  { id: "ship", n: "05", title: "Go live", body: "Staff sign in with a code at your dealership’s web address." },
 ] as const;
 
 export type PlanId = "site" | "franchise" | "group";
@@ -78,7 +78,7 @@ export const PLANS: Record<PlanId, Plan> = {
     contractMonths: null,
     minSites: 1,
     sellNow: true,
-    body: "One dealership. Stock, deals, locator, customers. The desk as it already runs on the floor.",
+    body: "Manage stock, orders and customer handovers at a single dealership.",
     why: "The 60-day trial lives here and only here. We set up your desk within 7 working days of the kickoff call. If it does not earn its keep, we have not built a group.",
     includes: [
       "One site, one desk",
@@ -122,7 +122,7 @@ export const PLANS: Record<PlanId, Plan> = {
     contractMonths: 12,
     minSites: 2,
     sellNow: true,
-    body: "A motor group. Every site, every brand, one picture of the pipeline.",
+    body: "Review sales across multiple brands and drill down into individual sites.",
     why: "A group is a project. Monthly billing starts the day your desks go live.",
     includes: [
       "Every site on the contract",

@@ -12,9 +12,9 @@ export const Route = createFileRoute("/trust")({
   component: TrustPage,
   head: () =>
     pageHead({
-      title: "Car dealer data isolation beside your CRM | Forecourt",
+      title: "How dealership data is kept separate | Forecourt",
       description:
-        "Built in Scotland for UK motor trade and car dealer desks. One rooftop, one database, sitting beside your CRM and DMS.",
+        "How Forecourt separates dealership records and manages access for staff and customers.",
       path: "/trust",
     }),
 });
@@ -26,18 +26,18 @@ function TrustPage() {
         <Reveal>
           <p className="text-[13px] font-medium text-muted">Trust</p>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
-            Your rooftop. Your database.
+            How we look after dealership data
           </h1>
           <p className="mt-4 max-w-xl text-base text-muted">
-            Plain English on how Forecourt keeps one dealer&apos;s desk apart from another&apos;s.
+            Who can access your dealership’s information?
           </p>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-            Started on a Scottish franchise floor. Built beside the CRM you already run.
+            Here’s how access works for your team, your customers and our support staff.
           </p>
         </Reveal>
 
         <div className="mt-12 space-y-4">
-          <Section title="One rooftop, one database">
+          <Section title="Where we store your records">
             <p>
               Your live desk and stock sit in their own Supabase project. We do not share any dealer&apos;s
               database with you or anyone else.
@@ -56,8 +56,8 @@ function TrustPage() {
 
           <Section title="Staff only see what their role allows">
             <p>
-              Roles are few on purpose. A showroom host is not an Administrator role. The Forecourt team
-              uses a separate staff door, not a role inside your desk.{" "}
+              Your administrator can choose the right access for each member of staff. Our support team
+              signs in through a separate system.{" "}
               <Link to="/pricing" className="underline-offset-4 hover:underline">
                 See who sees what on Pricing
               </Link>
@@ -99,7 +99,7 @@ function TrustPage() {
 
       <ContactPromo
         eyebrow="Still have a question"
-        title="Happy to spell out how isolation works for your group."
+        title="Ask us about access across your branches"
         body="Send a short note. We reply from hello@forecourt.me."
       />
     </SiteShell>

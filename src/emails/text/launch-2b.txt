@@ -1,21 +1,18 @@
-"Any update on my car?"
+When the car has arrived at port
 
 Hello,
 
-You know the call. Sometimes it's the third one that week. The exec puts the customer on hold, rings the port, rings the depot, rings the customer back. Nobody sold a car in that half hour.
+A customer arranging time off for collection needs a date they can rely on. Sometimes all I can confirm is that the car has reached the UK.
 
-With Forecourt, the customer has their own view of their order. They sign in, see their car, and see where it is: at the international port, on the boat to the UK, at the UK port, with an estimated arrival window. Their order moves when the car does.
+The customer view shows the latest stage on their order. That gives them something useful to check while we wait for transport to the dealership.
 
-They can also see their own to-do list, so the jobs that are theirs to do before handover are in front of them, not buried in a voicemail.
+I’ve put an example online so you can see the order from the buyer’s side.
 
-The result is simple: fewer "any update?" calls, and your exec is no longer a switchboard.
+See a customer order
+https://www.forecourt.me/for/customer-live-track
 
-See what the customer sees:
-https://www.forecourt.me/#scene-customer
-
-Beside your CRM, not instead of it.
-
-The Forecourt team
+Matt Girvan
+Forecourt
 
 ---
 Forecourt, 279 Clifton Road, Aberdeen, AB24 4HL

@@ -16,14 +16,14 @@ const ROWS: readonly Row[] = [
   { feature: "Deal / order paperwork", crm: true, forecourt: true },
   { feature: "Customer tracks their order live", crm: false, forecourt: true },
   { feature: "Customer sees their to-do list", crm: false, forecourt: true },
-  { feature: "Universal smart key locator", crm: false, forecourt: true },
+  { feature: "Recorded key location", crm: false, forecourt: true },
   { feature: "Car photo status", crm: false, forecourt: true },
   { feature: "Staff to-do list for the day", crm: false, forecourt: true },
   { feature: "Daily digests for sales", crm: false, forecourt: true },
-  { feature: "Stock tied in with progressor + hosts", crm: false, forecourt: true },
-  { feature: "Automatic month-end organisation", crm: false, forecourt: true },
-  { feature: "Missed add-on products automation", crm: false, forecourt: true },
-  { feature: "Fewer chasing calls / complaints", crm: false, forecourt: true },
+  { feature: "Stock access for progressors and reception", crm: false, forecourt: true },
+  { feature: "Monthly delivery totals", crm: false, forecourt: true },
+  { feature: "Reminders about outstanding extras", crm: false, forecourt: true },
+  { feature: "Customer access to delivery progress", crm: false, forecourt: true },
 ] as const;
 
 function Mark({ ok, label }: { ok: boolean; label: string }) {
@@ -50,16 +50,16 @@ export function HomeCrmComparison() {
       <div className="mx-auto max-w-5xl">
         <Reveal className="text-center">
           <p className="text-[13px] font-medium tracking-wide text-accent">
-            What your CRM misses
+            Planning a demonstration
           </p>
           <h2
             id="crm-comparison-heading"
             className="mx-auto mt-3 max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl"
           >
-            Your CRM keeps the book. Forecourt keeps the floor moving.
+            What would you like to compare?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-[15px] leading-relaxed text-muted">
-            Same screens you already know. The gaps the floor feels every day.
+            This example assumes you use your CRM for stock records and paperwork. Your setup may already cover more. Pick the areas you’d like to explore.
           </p>
         </Reveal>
 
@@ -134,7 +134,7 @@ export function HomeCrmComparison() {
         <Reveal delay={140} className="mt-10 text-center">
           <p className="text-[13px] font-medium text-muted">
             <Link to="/for/beside-crm" className="underline-offset-4 hover:underline">
-              Beside your CRM, not instead of it.
+              Using your existing records
             </Link>
           </p>
           <a

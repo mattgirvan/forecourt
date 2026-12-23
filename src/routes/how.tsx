@@ -14,9 +14,9 @@ export const Route = createFileRoute("/how")({
   component: HowPage,
   head: () =>
     pageHead({
-      title: "How car dealer desks run beside your CRM | Forecourt",
+      title: "How to set up Forecourt at your dealership | Forecourt",
       description:
-        "See how Forecourt sits beside your car dealer CRM, loads stock for UK motor trade teams, and keeps the showroom floor moving.",
+        "Find out how we import your stock, agree staff access and check the setup with your team before you go live.",
       path: "/how",
     }),
 });
@@ -36,15 +36,15 @@ const ORDER_PREVIEW: Record<string, boolean> = {
 const FLOOR = [
   {
     title: "Office / administrator role",
-    line: "Knows what’s going out without chasing the floor.",
+    line: "Check the collection diary before preparing the day’s paperwork.",
   },
   {
     title: "Progressor",
-    line: "Knows what needs to be ready, and when.",
+    line: "Plan preparation work around the agreed delivery dates.",
   },
   {
     title: "Month-end",
-    line: "The picture is already there. Not six spreadsheets on a Sunday.",
+    line: "Check deliveries by salesperson before finalising the month’s figures.",
   },
 ] as const;
 
@@ -58,19 +58,19 @@ export function HowPage() {
         <Reveal className="text-center">
           <p className="text-[13px] font-medium text-muted">How it works</p>
           <h1 className="mx-auto mt-3 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
-            You pick a package. We put your name on it. You go live.
+            Getting your dealership set up
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-base text-muted">
-            Built on a showroom floor, by someone who still works one. The gaps this fills are the ones we actually hit, not a consultant’s list.
+            We’ll start by asking how a vehicle gets from your stock list to a customer’s driveway.
           </p>
           <p className="mx-auto mt-3 max-w-lg text-sm text-muted">
-            It ties into the stock system you already run. We don’t replace your CRM or DMS.
-            Site can start on 60 days. Franchise and group start on a 12-month contract.
+            That tells us which information to import and who needs to update it.
+            Invited dealerships can try the Site plan for 60 days. Franchise and Group have 12-month contracts.
           </p>
           <p className="mx-auto mt-4 max-w-lg text-sm text-muted">
-            Floor gaps we cover:{" "}
+            Explore{" "}
             <Link to="/for/beside-crm" className="text-fg underline-offset-4 hover:underline">
-              beside your CRM
+              stock imports
             </Link>
             ,{" "}
             <Link to="/for/key-locator" className="text-fg underline-offset-4 hover:underline">
@@ -82,7 +82,7 @@ export function HowPage() {
             </Link>
             ,{" "}
             <Link to="/for/customer-live-track" className="text-fg underline-offset-4 hover:underline">
-              customer live track
+              customer order tracking
             </Link>
             .
           </p>
@@ -96,7 +96,7 @@ export function HowPage() {
           <p className="text-[13px] font-medium text-muted">Where you log in</p>
           <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight">Five doors. Not one ambiguous Administrator.</h2>
           <p className="mt-3 max-w-xl text-sm text-muted">
-            This website, your account, your desk, customer view, and our staff office. Administrator is a role on your desk. The Forecourt team uses a separate door.
+            Your administrator manages staff access. Customers only see their own order, and Forecourt support uses a separate system.
           </p>
           <div className="mt-8">
             <DoorsMap />
@@ -147,14 +147,14 @@ export function HowPage() {
                         })}
                       </div>
                       <p className="max-w-sm text-sm text-muted">
-                        On the order you switch these. Some on, some off, wired to how you actually work, not a default we copied from someone else.
+                        Choose the features your team needs when you place your order.
                       </p>
                     </div>
                   )}
                   {p.id === "data" && (
                     <p className="text-sm leading-relaxed text-muted">
-                      Your cars stay yours. Nobody else can see them. A group still gets a database
-                      per site unless you are explicitly on the group contract.
+                      We keep your dealership’s records separate. If you have several sites,
+                      we’ll confirm how they share information under your contract.
                     </p>
                   )}
                   {p.id === "ingest" && (
@@ -179,8 +179,8 @@ export function HowPage() {
                   )}
                   {p.id === "ship" && (
                     <p className="text-sm leading-relaxed text-muted">
-                      Your own web address. Staff get a code to sign in. Then you’re live. Monthly
-                      billing starts here for a subscription, not at the first conversation.
+                      Your team signs in with a code at your dealership’s web address. For subscription
+                      billing dates, check the terms of your plan.
                     </p>
                   )}
                 </div>
@@ -194,11 +194,11 @@ export function HowPage() {
         <Reveal>
           <p className="text-[13px] font-medium text-muted">Who uses it</p>
           <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
-            Wired to how your dealership already runs.
+            Who needs access?
           </h2>
           <p className="mt-4 max-w-lg text-sm leading-relaxed text-muted">
-            Every site is different. We don’t hand you a list of job titles and tell you who sees what.
-            When we build yours, we match the people you actually have.
+            A sales manager might need to review margins while a progressor needs to see collection dates.
+            We’ll agree permissions with you during setup.
           </p>
         </Reveal>
 
@@ -213,9 +213,9 @@ export function HowPage() {
       </section>
 
       <ContactPromo
-        eyebrow="Still weighing it up"
-        title="Something about your sites does not fit the steps above."
-        body="Integration notes, special requirements, or a trial question. Talk to us before you start a package."
+        eyebrow="Planning your setup"
+        title="Tell us how your branches work together"
+        body="If your sites share stock or staff, we can talk through the options before you choose a plan."
       />
 
       <section className="mx-auto max-w-5xl px-4 pb-24 sm:px-6">
@@ -229,7 +229,7 @@ export function HowPage() {
         <div className="mt-6 flex flex-wrap gap-2">
           <Button asChild>
             <Link to="/account" search={{ plan: "site", billing: "trial" }}>
-              Start 60 days
+              Set up an invited pilot
             </Link>
           </Button>
           <Button variant="secondary" asChild>

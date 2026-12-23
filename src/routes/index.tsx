@@ -49,49 +49,49 @@ const pieces = [
   {
     n: "01",
     title: "Stock",
-    line: "Import a stock spreadsheet to see recorded key locations and days in stock.",
+    line: "Import a spreadsheet and check how long each car has been in stock.",
   },
   {
     n: "02",
     title: "Deals",
-    line: "Every live order. The profit. What’s still missing before handover.",
+    line: "Review the figures on a deal and any paperwork still due.",
   },
   {
     n: "03",
     title: "Locator",
-    line: "Factory, boat, compound, or on the yard, so nobody has to guess.",
+    line: "Check the latest delivery stage before agreeing a collection date.",
   },
   {
     n: "04",
     title: "Customers",
-    line: "They can see their own car. Fewer “any update?” calls.",
+    line: "Customers can follow their order and see what to bring on the day.",
   },
 ] as const;
 
 const floorGaps = [
   {
-    title: "Where the car actually is",
-    line: "Factory, boat, compound, yard. Not a status code only one person can read.",
+    title: "Your stock records",
+    line: "Start with an Excel or CSV export. We’ll check which fields you can bring across.",
     href: "/for/beside-crm" as const,
-    cta: "See how Forecourt sits beside your CRM",
+    cta: "How stock imports work",
   },
   {
-    title: "Where the keys are",
-    line: "Cabinet, with PDI, unknown. The host should not have to shout across the showroom.",
+    title: "Getting ready for a viewing",
+    line: "If a car’s in for a service, check who last had it before you arrange a test drive.",
     href: "/for/key-locator" as const,
-    cta: "See the smart key locator",
+    cta: "Check recorded locations",
   },
   {
-    title: "Has it been photographed?",
-    line: "On the ramp, in the studio, done. The listing does not wait on a WhatsApp.",
+    title: "Cars ready to advertise",
+    line: "Filter the list before a shoot and update each car as you finish.",
     href: "/for/photo-status" as const,
-    cta: "See car photo status",
+    cta: "Try the photography list",
   },
   {
-    title: "The customer already knows",
-    line: "They open their order and see the car. The exec is not a switchboard.",
+    title: "After a customer orders",
+    line: "See how an order looks to the buyer while they wait for delivery.",
     href: "/for/customer-live-track" as const,
-    cta: "See customer live order tracking",
+    cta: "View a sample order",
   },
 ] as const;
 
@@ -99,21 +99,21 @@ const steps = [
   {
     n: "1",
     title: "See it",
-    body: "Scroll the showcase on this page. Team, stock, and the customer view, with sample cars.",
+    body: "Explore a sample dealership, then see what a buyer can access.",
     href: "#showcase",
     cta: "Take a look",
   },
   {
     n: "2",
     title: "Start on one site",
-    body: `${gbpPence(PLANS.site.trialPence!)} for 60 days. One dealership. If you stay, it comes off the setup. Franchise and group skip the trial.`,
+    body: `${gbpPence(PLANS.site.trialPence!)} for an invitation-only 60-day Site pilot. Continue during the pilot and we’ll credit that fee towards setup.`,
     href: "/pricing",
     cta: "See packages",
   },
   {
     n: "3",
     title: "Go live",
-    body: "We load your cars and staff. You get a website, and your team signs in on the iPads, laptops and PCs you already use.",
+    body: "We’ll check the stock and staff permissions with you before your team starts using Forecourt.",
     href: "/how",
     cta: "How it works",
   },
@@ -124,19 +124,19 @@ function Home() {
     <SiteShell>
       <section className="px-4 pb-8 pt-8 text-center sm:px-6 sm:pt-12">
         <p className="rise text-[13px] font-medium tracking-wide text-muted">
-          Stock and handovers for UK dealerships
+          Dealership software from Aberdeen
         </p>
         <h1
           className="rise mx-auto mt-5 max-w-3xl text-[2.25rem] font-semibold leading-[1.02] tracking-tight sm:text-6xl"
           style={{ animationDelay: "90ms" }}
         >
-          Which cars are still waiting for photos?
+          From the stock list to collection day
         </h1>
         <p
           className="rise mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
           style={{ animationDelay: "180ms" }}
         >
-          Forecourt gives sales, your showroom host and your vehicle progressor one shared stock list alongside your CRM. Try it below with four sample cars.
+          Forecourt helps your team follow each car through preparation, keep track of orders and plan customer handovers. Try updating a car in the sample stock list below.
         </p>
         <div className="rise mt-9" style={{ animationDelay: "260ms" }}>
           <div className="flex flex-wrap items-center justify-center gap-4">
@@ -183,10 +183,10 @@ function Home() {
         <Reveal className="text-center">
           <p className="text-[13px] font-medium text-muted">Why this isn’t your CRM</p>
           <h2 className="mx-auto mt-3 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
-            You already have a system. This sits next to it.
+            A note from Matt, the founder
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
-            Keep your CRM. Start with an Excel or CSV stock export. Your team updates photo progress in Forecourt. Ask us to confirm compatibility before ordering a manufacturer feed.
+            I sell cars in Aberdeen. I built Forecourt because I wanted to be able to look at my upcoming handovers and see what I still needed to sort out for each customer. If you’d like a look round, I’ll show you how it works.
           </p>
         </Reveal>
         <div className="mt-12 grid gap-3 sm:grid-cols-2">
@@ -213,9 +213,9 @@ function Home() {
 
       <section id="what" className="mx-auto max-w-5xl px-4 py-20 sm:px-6 sm:py-28">
         <Reveal className="text-center">
-          <p className="text-[13px] font-medium text-muted">What you’re looking at</p>
+          <p className="text-[13px] font-medium text-muted">Inside Forecourt</p>
           <h2 className="mx-auto mt-3 max-w-xl text-4xl font-semibold tracking-tight sm:text-5xl">
-            One place for the day’s work.
+            What your team can see
           </h2>
         </Reveal>
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
@@ -260,7 +260,7 @@ function Home() {
           </picture>
           <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/20 to-transparent" />
           <p className="absolute bottom-8 left-8 right-8 max-w-md text-2xl font-semibold tracking-tight sm:text-3xl">
-            Built for the person standing next to the car.
+            A closer look at each stage
           </p>
         </div>
       </section>

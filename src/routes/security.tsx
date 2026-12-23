@@ -9,7 +9,7 @@ export const Route = createFileRoute("/security")({
     pageHead({
       title: "Security at Forecourt | Forecourt",
       description:
-        "How Forecourt protects dealership data while staff run the floor desk beside your CRM.",
+        "How Forecourt manages sign-in, staff access and dealership data.",
       path: "/security",
     }),
   component: () => null,
