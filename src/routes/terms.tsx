@@ -9,7 +9,7 @@ export const Route = createFileRoute("/terms")({
   head: () =>
     pageHead({
       title: "Terms of use | Forecourt",
-      description: "Business terms for UK car dealer and motor trade desks using Forecourt beside your CRM.",
+      description: "Terms for UK dealerships using Forecourt, including payment, setup and cancellation.",
       path: "/terms",
     }),
 });

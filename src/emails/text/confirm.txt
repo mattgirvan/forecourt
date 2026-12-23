@@ -1,6 +1,6 @@
 Hello,
 
-Someone, hopefully you, asked to get occasional Forecourt updates at this address.
+Please confirm that you’d like to receive Forecourt updates at this address.
 Confirm here (the link works for 48 hours):
 {{CONFIRM_URL}}
 

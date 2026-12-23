@@ -5,9 +5,8 @@ import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
 
-const TITLE = "Car dealer customer live track beside CRM | Forecourt";
-const DESCRIPTION =
-  "Car dealer customer live order tracking beside your CRM for UK motor trade desks. Buyers check progress online so your team gets fewer calls.";
+const TITLE = "Customer order tracking | Forecourt";
+const DESCRIPTION = "Show customers their latest order information and outstanding paperwork before collection.";
 
 export const Route = createFileRoute("/for/customer-live-track")({
   component: CustomerLiveTrackPage,
@@ -21,20 +20,20 @@ export const Route = createFileRoute("/for/customer-live-track")({
 
 const points = [
   {
-    title: "Customer opens their own order",
-    line: "They see the car, progress, and what still needs doing without calling the showroom.",
+    title: "An invitation from your dealership",
+    line: "The buyer signs in to view their own car and order.",
   },
   {
-    title: "Fewer chasing calls",
-    line: "The exec is not reading status codes aloud all day. Live track answers the usual questions.",
+    title: "The latest delivery stage",
+    line: "Show the most recent update, even when you’re still waiting for a firm collection date.",
   },
   {
-    title: "To-dos the buyer can clear",
-    line: "Outstanding tasks sit on their phone: balance, paperwork, handover reminders.",
+    title: "Preparing for collection",
+    line: "Customers can check what they need to pay or sign before their appointment.",
   },
   {
-    title: "Beside your CRM",
-    line: "Deal paperwork stays in the CRM. Live track sits on the floor desk next to it.",
+    title: "A useful starting point for a call",
+    line: "When arrangements change, talk through the revised plan with the customer.",
   },
 ] as const;
 
@@ -45,11 +44,11 @@ function CustomerLiveTrackPage() {
         <Reveal>
           <p className="text-[13px] font-medium tracking-wide text-muted">Customer live track</p>
           <h1 className="mx-auto mt-3 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
-            Any update on my car, answered without the switchboard
+            Keeping customers informed between order and collection
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
-            If the customer can open their order and see it live, the sales exec stops being a
-            switchboard. That is a gap a CRM was never built for. Forecourt sits beside it.
+            A buyer arranging insurance needs to know when to start the policy.
+            Their order page helps them distinguish an estimated arrival from a confirmed appointment.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button className="cta-amber rounded-full" asChild>
@@ -58,7 +57,7 @@ function CustomerLiveTrackPage() {
               </Link>
             </Button>
             <Button variant="secondary" className="rounded-full" asChild>
-              <Link to="/for/beside-crm">Beside your CRM</Link>
+              <Link to="/for/beside-crm">Using your existing records</Link>
             </Button>
           </div>
         </Reveal>
@@ -81,13 +80,13 @@ function CustomerLiveTrackPage() {
 
       <section className="mx-auto max-w-3xl px-4 pt-16 pb-20 text-center sm:px-6 sm:pt-20 sm:pb-28">
         <Reveal>
-          <p className="text-[13px] font-medium text-muted">See it moving</p>
+          <p className="text-[13px] font-medium text-muted">Sample order</p>
           <h2 className="mx-auto mt-3 max-w-xl text-3xl font-semibold tracking-tight sm:text-4xl">
-            Watch an order move from port to port.
+            Follow a car on its way to the UK
           </h2>
           <p className="mx-auto mt-4 max-w-md text-[15px] leading-relaxed text-muted">
-            The homepage shows the customer view updating as the car travels. Sample order, dummy
-            details. Built for UK desks, including Scotland.
+            This walkthrough uses a fictional order to show how the information
+            changes as the car travels.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button className="cta-amber rounded-full" asChild>
@@ -101,8 +100,7 @@ function CustomerLiveTrackPage() {
           </div>
         </Reveal>
         <p className="mx-auto mt-14 max-w-md text-center text-[11px] leading-relaxed text-subtle">
-          Forecourt is a UK motor trade floor product for franchise and group desks. It is not a
-          consumer car marketplace.
+          Forecourt is for UK dealerships. For enquiries about a particular vehicle, please contact the selling dealer.
         </p>
       </section>
     </SiteShell>

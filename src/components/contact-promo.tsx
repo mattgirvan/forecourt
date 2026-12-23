@@ -10,9 +10,9 @@ import { SITE } from "@/lib/site";
  * Amber CTA matches the desk family without shouting.
  */
 export function ContactPromo({
-  eyebrow = "Not sure yet",
-  title = "Plans can be fuzzy. Tell us what you need.",
-  body = "Trial questions, group pricing, something odd about your sites. Send a short note. No desk opens until you are ready.",
+  eyebrow = "Contact Matt",
+  title = "What would you like to know?",
+  body = "A short description of your dealership and what you’re looking into is enough for me to get started.",
 }: {
   eyebrow?: string;
   title?: string;

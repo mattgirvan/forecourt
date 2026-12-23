@@ -16,9 +16,9 @@ export const Route = createFileRoute("/pricing")({
   component: PricingPage,
   head: () =>
     pageHead({
-      title: "Car dealer pricing beside your CRM | Forecourt",
+      title: "Dealership plans and pricing | Forecourt",
       description:
-        "UK motor trade pricing beside your CRM: 60-day site trial, franchise, and group packages for stock, key locator, and customer live track.",
+        "Compare setup fees and monthly costs for Site, Franchise and Group, including the 60-day pilot for invited dealerships.",
       path: "/pricing",
     }),
 });
@@ -30,10 +30,10 @@ export function PricingPage() {
         <Reveal className="text-center">
           <p className="text-[13px] font-medium text-muted">Pricing</p>
           <h1 className="mx-auto mt-4 max-w-2xl text-5xl font-semibold tracking-tight">
-            Site, franchise, or group.
+            What Forecourt costs
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-base text-muted">
-            The first Site pilots are by invitation. Book a demo to discuss your stock list. Your 60 days start when you confirm access.
+            If you’re considering a pilot, we’ll agree what you want to test at one dealership. The 60 days begin when you confirm access.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <BookDemoButton />
@@ -122,14 +122,14 @@ export function PricingPage() {
       </div>
 
       <ContactPromo
-        eyebrow="Unsure which package"
-        title="Group or franchise pricing can need a conversation."
-        body="If the cards do not quite fit, send a short note. We will reply from hello@forecourt.me."
+        eyebrow="Multi-site pricing"
+        title="How many sites and brands do you manage?"
+        body="Tell us which branches share staff or handle different brands. We’ll explain how that affects the price."
       />
 
       <DemoTrialBand id="pricing-demo" />
 
-      <NewsletterBlock id="pricing-updates" eyebrow="Not ready to pick yet?" title="Hear about pricing changes first." />
+      <NewsletterBlock id="pricing-updates" eyebrow="Product news" title="Hear about pricing changes first." />
 
       <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 sm:pb-24">
         <div className="mx-auto max-w-2xl text-center">
@@ -148,7 +148,7 @@ export function PricingPage() {
         </div>
 
         <p className="mx-auto mt-12 max-w-lg text-center text-sm text-muted">
-          Manufacturer ingest on a site is quoted, not bundled.
+          We quote separately for a manufacturer feed on the Site plan.
         </p>
         <p className="mx-auto mt-4 max-w-lg text-center text-xs text-subtle">{LEGAL.vat}</p>
       </div>

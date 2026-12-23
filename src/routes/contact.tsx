@@ -14,7 +14,7 @@ export const Route = createFileRoute("/contact")({
     pageHead({
       title: "Contact Forecourt | Car dealer and motor trade",
       description:
-        "Ask about a UK car dealer trial, motor trade group pricing, or sitting beside your CRM. Replies from hello@forecourt.me.",
+        "Arrange a 15-minute demonstration with Matt or email hello@forecourt.me about a pilot, stock imports or group pricing.",
       path: "/contact",
     }),
 });
@@ -30,7 +30,7 @@ function ContactPage() {
             Talk to Forecourt
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-base leading-relaxed text-muted">
-            See how sales, your host and your photographer can work from the same stock list. We’ll use sample cars, so there’s nothing to prepare.
+            Tell me what you’d like to see and I’ll spend the 15 minutes on that. I’ll bring a few sample orders, so you won’t need to send me any customer details.
           </p>
           <BookDemoButton className="mt-5" />
           <p className="mt-5 text-sm text-muted">

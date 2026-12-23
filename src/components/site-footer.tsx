@@ -32,8 +32,7 @@ export function SiteFooter() {
             fictional.
           </p>
           <p className="mt-2 text-[11px] leading-relaxed text-subtle">
-            Forecourt is a UK motor trade floor product for franchise and group desks. It is not a
-            consumer car marketplace.
+            Forecourt is for UK dealerships. For enquiries about a particular vehicle, please contact the selling dealer.
           </p>
         </div>
         <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-muted">

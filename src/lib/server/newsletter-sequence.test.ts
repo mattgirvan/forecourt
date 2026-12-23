@@ -243,7 +243,7 @@ test("catch-up: confirmed before the flag went on gets one email per run, in ord
     if (r.sent) subjects.push(m.sends()[m.sends().length - 1].body.subject);
   }
   assert.equal(subjects.length, 4);
-  assert.match(subjects[0], /car park/);
+  assert.match(subjects[0], /Planning the next photo session/);
 });
 
 test("confirm time: recorded row wins over Resend created_at, and backfill never overwrites", async () => {

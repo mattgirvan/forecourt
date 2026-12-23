@@ -12,9 +12,9 @@ export const Route = createFileRoute("/trust")({
   component: TrustPage,
   head: () =>
     pageHead({
-      title: "Car dealer data isolation beside your CRM | Forecourt",
+      title: "How dealership data is kept separate | Forecourt",
       description:
-        "Built in Scotland for UK motor trade and car dealer desks. One rooftop, one database, sitting beside your CRM and DMS.",
+        "How Forecourt separates dealership records and manages access for staff and customers.",
       path: "/trust",
     }),
 });
@@ -29,10 +29,10 @@ function TrustPage() {
             Your rooftop. Your database.
           </h1>
           <p className="mt-4 max-w-xl text-base text-muted">
-            Plain English on how Forecourt keeps one dealer&apos;s desk apart from another&apos;s.
+            Who can access your dealership’s information?
           </p>
           <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
-            Started on a Scottish franchise floor. Built beside the CRM you already run.
+            Here’s how access works for your team, your customers and our support staff.
           </p>
         </Reveal>
 
@@ -99,7 +99,7 @@ function TrustPage() {
 
       <ContactPromo
         eyebrow="Still have a question"
-        title="Happy to spell out how isolation works for your group."
+        title="Ask us about access across your branches"
         body="Send a short note. We reply from hello@forecourt.me."
       />
     </SiteShell>

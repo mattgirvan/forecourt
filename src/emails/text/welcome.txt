@@ -1,31 +1,18 @@
-You're in. Thanks for confirming.
+Why I built Forecourt
 
 Hello,
 
-Thanks for confirming your subscription. Here's Forecourt in one line:
+I’m Matt. I sell cars in Aberdeen and I’m the person behind Forecourt. Thanks for signing up.
 
-Your CRM keeps the book. Forecourt keeps the floor moving.
+A sale can take an afternoon. Getting the car to the customer can take months. I wanted a way to pick up an order after a few days off and know exactly what I’d promised.
 
-Your CRM, the DMS, the manufacturer portal: they hold the book, and they do it well. They were never built for the person standing next to the car. Forecourt sits next to them and handles the floor work:
+I’ll send four short examples over the next fortnight, then a monthly update. If there’s a part of your job you’d like me to cover, you can reply to this email.
 
-* Where the car actually is. Factory, boat, compound, yard. Not a status code only one person can read.
-* Where the keys are. So the host doesn't have to shout across the showroom.
-* Whether it's been photographed. On the ramp, in the studio, done.
-* What the customer sees. They open their order and see their car. Fewer "any update on my car?" calls.
-
-It's not another stock system. It pulls from what you already run.
-
-What to expect from us: a handful of short emails over the next two weeks, then a monthly note. No daily blasts. We've all had enough of those.
-
-See the showcase:
+Explore the sample dealership
 https://www.forecourt.me/#showcase
 
-It shows the team, stock and the customer view, with sample cars. No form to fill in.
-
-Beside your CRM, not instead of it.
-
-The Forecourt team
-Built in Scotland for UK motor trade desks.
+Matt Girvan
+Forecourt
 
 ---
 Forecourt, 279 Clifton Road, Aberdeen, AB24 4HL

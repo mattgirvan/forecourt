@@ -27,7 +27,7 @@ const subscribe = (l: () => void) => {
 export function NewsletterBlock({
   id,
   eyebrow = "Forecourt updates",
-  title = "Hear when the desk gets better.",
+  title = "What’s changing in Forecourt",
   className,
 }: {
   id?: string;

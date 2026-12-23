@@ -34,13 +34,13 @@ export function pageHead({ title, description, path = "/", ogDescription, noinde
   };
 }
 
-/** Locked homepage titles and descriptions (Pulse). */
+/** Homepage and sharing copy. */
 export const HOME_SEO = {
-  title: "Car dealer desk beside your CRM | Forecourt",
+  title: "Stock and order management for UK dealerships | Forecourt",
   description:
-    "Car dealer floor desk for UK motor trade, beside your CRM: key locator, photo status, car location, and customer live track.",
+    "Manage vehicle preparation, track orders and plan customer handovers with Forecourt, developed by a car salesman in Aberdeen.",
   ogDescription:
-    "Car dealer floor desk beside your CRM for UK motor trade: key locator, photo status, car location, and customer live track.",
+    "Explore a sample dealership and see how a car moves from preparation to collection.",
 } as const;
 
 /** Homepage JSON-LD: Organization + SoftwareApplication with public /pricing offers. */
@@ -75,7 +75,7 @@ export function homeJsonLd() {
         url: `${SITE.url}/`,
         areaServed: uk,
         description:
-          "Forecourt sits beside your car dealer CRM and keeps the UK motor trade floor moving: smart key locator, car photo status, vehicle location, customer live order tracking, and staff to-dos.",
+          "Forecourt helps UK dealerships organise stock preparation, customer orders and deliveries.",
         provider: { "@id": `${SITE.url}/#organization` },
         offers: [
           {

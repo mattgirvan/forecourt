@@ -439,7 +439,7 @@ ${row(
   16,
 )}
 ${row(`${h2("From today to going live")}
-  ${p("We will email you each time your desk moves on to the next step.", { size: 14, top: 6 })}
+  ${p("We’ll email you as each stage of setup is completed.", { size: 14, top: 6 })}
   <div style="height:20px;line-height:20px;font-size:0;">&nbsp;</div>
   ${timeline(2)}`, 32)}
 ${row(
@@ -517,15 +517,15 @@ const PROGRESS: Record<number, StepCopy> = {
   2: {
     subject: () => "Your kickoff call is next",
     preheader: "Pick a 30 minute slot if you have not already. Here is what we will cover.",
-    headline: "Next up: your kickoff call.",
-    intro: (first, dealer) => `${first ? `Hi ${first}, we` : "We"} are ready to plan the desk for ${dealer} with you.`,
+    headline: "Let’s plan your setup",
+    intro: (first, dealer) => `${first ? `Hi ${first}, we` : "We"} would like to talk through the stock file, staff access and collection process at ${dealer}. Please pick a time that works for you.`,
     nowNote: "If you have not booked yet, pick any 30 minute slot that suits you.",
     cta: (d) => ({ href: d.bookUrl, text: "Book your kickoff call" }),
     signoff: "Speak soon,",
   },
   3: {
     subject: () => "We're setting up your Forecourt desk",
-    preheader: "Thanks for the call. Nothing needed from you for the setup. Your preview comes next.",
+    preheader: "We have what we need for now. We’ll email you when the preview is ready.",
     headline: "We're setting up your desk.",
     intro: (first, dealer) => `Thanks for your time on the call${first ? `, ${first}` : ""}. We have what we need, so the setup for ${dealer} has started.`,
     nowNote: "Nothing needed from you for the setup.",
@@ -544,7 +544,7 @@ const PROGRESS: Record<number, StepCopy> = {
     subject: () => "Your Forecourt preview is ready to try",
     preheader: "Have a look with your team and tell us what to change. Web address details are inside.",
     headline: "Your preview is ready.",
-    intro: (first, dealer) => `${first ? `${first}, here` : "Here"} is the desk for ${dealer}, with your name, colours and stock. Have a click around with your team.`,
+    intro: (first, dealer) => `${first ? `${first}, here` : "Here"} is the preview for ${dealer}. Please check a few familiar cars against your stock list and ask a colleague to try signing in.`,
     nowNote: "Tell us anything you would like changed. Just reply to this email.",
     extra: (d) => {
       const host = (d.domain ?? "").trim();
@@ -564,7 +564,7 @@ const PROGRESS: Record<number, StepCopy> = {
     subject: () => "Testing your Forecourt desk",
     preheader: "Use it on real days with your team. Tell us anything that needs changing.",
     headline: "Testing starts now.",
-    intro: (first, dealer) => `${first ? `${first}, it` : "It"} is time for the team at ${dealer} to use the desk on real days.`,
+    intro: (first, dealer) => `${first ? `${first}, it` : "It"} is time for the team at ${dealer} to try Forecourt during a normal working day. Please tell us if anything looks wrong before you go live.`,
     nowNote: "Use it as you normally would, and send us anything that feels off. We will tidy it up before you go live.",
     cta: (d) => {
       const url = safeUrl(d.previewUrl);

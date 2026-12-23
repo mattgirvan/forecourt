@@ -9,7 +9,7 @@ export const Route = createFileRoute("/pilot")({
     pageHead({
       title: "Start a Forecourt pilot on one site | Forecourt",
       description:
-        "Put your dealership name on a working desk. Sixty day site trial options and a path to go live beside your CRM.",
+        "Check what’s included in an invitation-only Site pilot and how to get started.",
       path: "/pilot",
     }),
   component: () => null,
