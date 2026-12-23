@@ -107,7 +107,7 @@ export function changeRows(
 
 export function changeHint(q: PlanChangeQuote): string {
   if (q.direction === "upgrade")
-    return `The setup difference is paid when you send your request. Your new price of ${money(q.newMonthlyPence)} a month (inc. VAT) starts from the day your change goes live. The part month is added to your next bill. Adding more sites later never has a setup fee.`;
+    return `The setup difference is paid when you send your request. Your new price of ${money(q.newMonthlyPence)} a month starts from the day your change goes live. The part month is added to your next bill. Adding more sites later never has a setup fee.`;
   if (q.direction === "downgrade")
     return q.effective === "period_end"
       ? `Your account moves to ${LABEL[q.to]} when the team applies your change. You keep your current price until the end of the billing period. No setup refund, and no refund for part months.`
@@ -314,7 +314,7 @@ export function PlanChangeView({
               <p className="mt-3 text-[12.5px] text-[var(--fc-text-faint)]">{changeHint(quote)}</p>
               {where === "office" && quote.setupDiffPence > 0 ? (
                 <p className="mt-2 text-[12.5px] text-[var(--fc-text-dim)]" data-testid="plan-change-office-pay-note">
-                  You do not pay here. We email the account admin a link to pay {money(quote.setupDiffPence)} (inc. VAT), with a copy to hello@. It shows as Awaiting customer payment until they pay.
+                  You do not pay here. We email the account admin a link to pay {money(quote.setupDiffPence)}, with a copy to hello@. It shows as Awaiting customer payment until they pay.
                 </p>
               ) : null}
               {sheetError ? (

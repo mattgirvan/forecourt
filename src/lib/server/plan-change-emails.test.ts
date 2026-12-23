@@ -15,13 +15,13 @@ const mock = () => {
   return { sent, send };
 };
 
-test("every stage: no dashes, no glass, inc. VAT on prices, keyed to the request", () => {
+test("every stage: no dashes, no glass, no VAT claims, keyed to the request", () => {
   for (const stage of PLAN_CHANGE_EMAIL_STAGES) {
     const e = planChangeEmail({ ...base, stage, periodEnd: "2026-11-30T00:00:00Z", goLiveAt: "2026-10-24T13:00:00Z", invoiceUrl: "https://invoice.stripe.com/i/x", refunded: true, atPeriodEnd: true });
     const all = [e.title, ...e.lines].join(" ");
     assert.doesNotMatch(all, /[-\u2013\u2014]/, `${stage} has a dash: ${all}`);
     assert.doesNotMatch(all, /glass/i);
-    for (const m of all.match(/£[\d,.]+/g) ?? []) assert.match(all, new RegExp(`${m.replace(/[.$]/g, "\\$&")}( a month)? \\(inc\\. VAT\\)`), `${stage}: ${m} without inc. VAT`);
+    assert.doesNotMatch(all, /VAT/i);
     assert.equal(e.dedupe, planChangeKey(88, stage));
     assert.equal(e.dedupe, `plan-change:88:${stage}`);
   }
@@ -36,12 +36,12 @@ test("UK dates", () => {
   const e = planChangeEmail({ ...base, stage: "scheduled", periodEnd: "2026-11-30T00:00:00Z" });
   assert.match(e.lines.join(" "), /on 30 Nov 2026/);
   const a = planChangeEmail({ ...base, stage: "applied", goLiveAt: "2026-10-24T13:00:00Z" });
-  assert.equal(a.lines[1], "Your new price of £899 a month (inc. VAT) started on 24 Oct 2026, the day your change went live. The part month is added to your next bill.");
+  assert.equal(a.lines[1], "Your new price of £899 a month started on 24 Oct 2026, the day your change went live. The part month is added to your next bill.");
 });
 
 test("receipt links the Checkout invoice and shows the setup difference", () => {
   const e = planChangeEmail({ ...base, stage: "receipt", invoiceUrl: "https://invoice.stripe.com/i/x" });
-  assert.match(e.lines[0], /£2,000 \(inc\. VAT\)/);
+  assert.match(e.lines[0], /£2,000/);
   assert.deepEqual(e.link, { url: "https://invoice.stripe.com/i/x", label: "View your invoice" });
   const html = accountEventEmail({ firstName: "Matt", dealer: "Kelso Autos", title: e.title, lines: e.lines, accountUrl: "https://www.forecourt.me/account", link: e.link }).html;
   assert.match(html, /invoice\.stripe\.com\/i\/x/);
@@ -58,7 +58,7 @@ test("received: a drop names the period end, a £0 request does not", () => {
   const zero = planChangeEmail({ ...base, stage: "received" });
   assert.match(zero.lines[1], /nothing to pay/i);
   assert.doesNotMatch(zero.lines[1], /billing period/);
-  assert.equal(zero.lines[2], "Your new price of £899 a month (inc. VAT) starts from the day your change goes live. The part month is added to your next bill.");
+  assert.equal(zero.lines[2], "Your new price of £899 a month starts from the day your change goes live. The part month is added to your next bill.");
   assert.equal(drop.lines.length, 3);
 });
 
@@ -121,7 +121,7 @@ test("drop emails say the plan switches when the team applies it, only the price
   const base = { changeId: 5, from: "franchise", to: "site", newMonthlyPence: 39900, periodEnd: "2026-11-14T00:00:00Z" } as const;
   const done = planChangeEmail({ ...base, stage: "scheduled" });
   assert.equal(done.title, "Your move to Site is done");
-  assert.equal(done.lines[0], "Your account is now on Site. Your new price of £399 a month (inc. VAT) starts at the end of this billing period, on 14 Nov 2026.");
+  assert.equal(done.lines[0], "Your account is now on Site. Your new price of £399 a month starts at the end of this billing period, on 14 Nov 2026.");
   const got = planChangeEmail({ ...base, stage: "received", atPeriodEnd: true });
   assert.match(got.lines.join(" "), /Your plan switches when the team applies your change\./);
   for (const m of [done, got]) assert.doesNotMatch(m.lines.join(" "), /[–—]|glass/i);

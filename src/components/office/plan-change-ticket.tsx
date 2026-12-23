@@ -78,10 +78,10 @@ export function PlanChangeTicketActions({
         <Row title="Move" trailing={<span className="font-semibold">{v.from} to {v.to}</span>} />
         <Row
           title="Setup difference"
-          sub={v.setupPaid ? "Paid, inc. VAT" : v.setupDue ? "Customer to pay, inc. VAT" : undefined}
+          sub={v.setupPaid ? "Paid" : v.setupDue ? "Customer to pay" : undefined}
           trailing={<span className="font-semibold tabular-nums">{v.setupPaid ?? v.setupDue ?? "Nothing to pay"}</span>}
         />
-        <Row title="New monthly price" sub="Inc. VAT" trailing={<span className="font-semibold tabular-nums">{v.newMonthly}</span>} />
+        <Row title="New monthly price" trailing={<span className="font-semibold tabular-nums">{v.newMonthly}</span>} />
         <Row title="Price starts" trailing={<span className="text-muted">{starts}</span>} />
         <Row title="Billing switch" trailing={<span className="text-muted">{v.syncOn ? "On: Stripe updates itself" : "Off: set the price by hand"}</span>} />
       </Rows>
@@ -89,7 +89,7 @@ export function PlanChangeTicketActions({
         <div className="mt-3 rounded-2xl border border-line px-4 py-3" role="status" data-testid="plan-change-ticket-waiting">
           <Chip>Waiting on customer</Chip>
           <p className="mt-2 text-[13px] leading-relaxed text-[var(--fc-text-dim)]">
-            Nothing to do yet. The customer pays {v.setupDue} (inc. VAT) from the email or their account, then this moves on by itself. It closes if the request is cancelled or expires.
+            Nothing to do yet. The customer pays {v.setupDue} from the email or their account, then this moves on by itself. It closes if the request is cancelled or expires.
           </p>
           {v.fileLink ? (
             <a href={v.fileLink} className="fc-tap mt-1 inline-flex min-h-11 items-center text-[13px] font-medium underline underline-offset-4" data-testid="plan-change-ticket-file-link">

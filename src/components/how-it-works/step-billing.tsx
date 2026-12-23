@@ -4,12 +4,12 @@ import { ArrowLeft, Check, FileText } from "lucide-react";
 import { Chip, REDUCED_MQ, StepCopy, StepTrack } from "./kit";
 import { cn } from "@/lib/utils";
 
-type Inv = { date: string; what: string; total: string; net: string; vat: string; no: string };
+type Inv = { date: string; what: string; total: string; no: string };
 const ROWS: Inv[] = [
-  { date: "1 Nov 2026", what: "Site plan, Nov 2026", total: "£399.00", net: "£332.50", vat: "£66.50", no: "FC-10482" },
-  { date: "1 Oct 2026", what: "Site plan, Oct 2026", total: "£399.00", net: "£332.50", vat: "£66.50", no: "FC-10371" },
-  { date: "1 Sep 2026", what: "Site plan, Sep 2026", total: "£399.00", net: "£332.50", vat: "£66.50", no: "FC-10259" },
-  { date: "14 Aug 2026", what: "Setup", total: "£4,500.00", net: "£3,750.00", vat: "£750.00", no: "FC-10144" },
+  { date: "1 Nov 2026", what: "Site plan, Nov 2026", total: "£399.00", no: "FC-10482" },
+  { date: "1 Oct 2026", what: "Site plan, Oct 2026", total: "£399.00", no: "FC-10371" },
+  { date: "1 Sep 2026", what: "Site plan, Sep 2026", total: "£399.00", no: "FC-10259" },
+  { date: "14 Aug 2026", what: "Setup", total: "£4,500.00", no: "FC-10144" },
 ];
 
 type Doc = Document & { startViewTransition?: (cb: () => void) => unknown };
@@ -55,7 +55,7 @@ export function StepBilling() {
           <div className="hiw-card-head">
             <div>
               <div className="hiw-card-kicker">Billing</div>
-              <div className="hiw-card-title">Site, £399 a month inc. VAT</div>
+              <div className="hiw-card-title">Site, £399 a month</div>
             </div>
             <span className="hiw-tag">Example dealer</span>
           </div>
@@ -107,11 +107,7 @@ export function StepBilling() {
                     </Chip>
                   </div>
                   <dl className="hiw-bill-sum">
-                    <dt>Subtotal</dt>
-                    <dd>{inv.net}</dd>
-                    <dt>VAT at 20%</dt>
-                    <dd>{inv.vat}</dd>
-                    <dt className="is-total">Total inc. VAT</dt>
+                    <dt className="is-total">Total paid</dt>
                     <dd className="is-total">{inv.total}</dd>
                   </dl>
                   <button type="button" className="hiw-btn" data-tone="quiet" onClick={() => go(null)}>
@@ -121,7 +117,7 @@ export function StepBilling() {
               )}
             </div>
           </div>
-          <p className="hiw-note">All prices inc. VAT.</p>
+          <p className="hiw-note">No VAT is charged.</p>
         </div>
       </div>
     </StepTrack>

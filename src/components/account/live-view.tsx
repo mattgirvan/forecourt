@@ -710,7 +710,7 @@ export function LiveView({
                 <Row k="Price">
                   {bill ? (
                     <>
-                      {monthly ? `${gbpPence(monthly)} a month inc. VAT` : ""}
+                      {monthly ? `${gbpPence(monthly)} a month` : ""}
                       {pending ? (
                         <span className="mt-0.5 block text-xs text-subtle">{pending.hint}</span>
                       ) : null}
