@@ -10,6 +10,7 @@
 export type SubscriptionLike = {
   id: string;
   status: string;
+  metadata?: Record<string, string> | null;
   trial_end?: number | null;
   /** Set when the customer (or staff) cancelled: the plan must not start. */
   cancel_at_period_end?: boolean | null;
@@ -57,7 +58,7 @@ type Log = { error: (...a: unknown[]) => void; warn: (...a: unknown[]) => void }
 export async function startMonthlyAtGoLive(
   deps: { subscriptions: StripeSubscriptionsLike | null; log: Log },
   subscriptionId: string | null | undefined,
-  opts: { tenantStatus?: string | null } = {},
+  opts: { tenantStatus?: string | null; tenantId?: number; beforeStart?: () => Promise<void> } = {},
 ): Promise<MonthlyStartResult> {
   // A cancelled or refunded file never starts billing, even if Stripe still
   // has a waiting subscription for it.
@@ -77,6 +78,10 @@ export async function startMonthlyAtGoLive(
     if (sub.status !== "trialing") {
       return { started: false, reason: "not_waiting", detail: sub.status };
     }
+    if (sub.id !== subscriptionId || (opts.tenantId !== undefined && sub.metadata?.tenant_id !== String(opts.tenantId))) {
+      return { started: false, reason: "stripe_error", detail: "Subscription ownership unverified" };
+    }
+    await opts.beforeStart?.();
     // Same key on a retry, so Stripe never starts the plan twice.
     const after = await deps.subscriptions.update(
       subscriptionId,
@@ -85,7 +90,11 @@ export async function startMonthlyAtGoLive(
     );
     // Ending the wait charges the first month straight away. If the card was
     // declined or needs 3D Secure, Stripe leaves the subscription unpaid.
-    if (after && after.status !== "active" && after.status !== "trialing") {
+    if (!after || after.id !== subscriptionId || subscriptionSetToCancel(after) ||
+        !["active", "past_due", "incomplete", "unpaid"].includes(after.status)) {
+      return { started: false, reason: "stripe_error", detail: "Subscription start unconfirmed" };
+    }
+    if (after.status !== "active") {
       return { started: false, reason: "payment_failed", detail: after.status };
     }
     return { started: true, subscriptionId };
@@ -112,11 +121,11 @@ export function monthlyStartMessage(r: MonthlyStartResult): string {
     case "tenant_ended":
       return `This file is ${r.detail ?? "cancelled"}, so monthly billing was not started.`;
     case "payment_failed":
-      return `The monthly plan started but the first payment failed (Stripe status ${r.detail ?? "unpaid"}). Stripe will retry and email the customer. Check the invoice in Stripe.`;
+      return `The monthly plan started but the first payment failed (Stripe status ${r.detail ?? "unpaid"}). Check the invoice and retry schedule in Stripe.`;
     case "not_waiting":
       return `Subscription is ${r.detail ?? "not waiting"}, so monthly billing was not started.`;
     default:
-      return `Stripe refused to start monthly billing: ${r.detail ?? "unknown error"}. Start it in Stripe by hand.`;
+      return "Monthly billing is unconfirmed. Check the subscription and invoice in Stripe before retrying.";
   }
 }
 

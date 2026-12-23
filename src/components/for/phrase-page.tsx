@@ -1,3 +1,4 @@
+import { PhotoExample } from "@/components/photo-example";
 import { DEMO_BOOKING_URL } from "@/components/demo-trial-cta";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
@@ -16,6 +17,7 @@ export type PhraseLink = {
 };
 
 export type PhrasePageProps = {
+  photoDemo?: boolean;
   eyebrow: string;
   h1: string;
   lead: string;
@@ -24,7 +26,7 @@ export type PhrasePageProps = {
   links: readonly PhraseLink[];
 };
 
-export function PhrasePage({ eyebrow, h1, lead, points, ctaLabel, links }: PhrasePageProps) {
+export function PhrasePage({ photoDemo, eyebrow, h1, lead, points, ctaLabel, links }: PhrasePageProps) {
   return (
     <SiteShell>
       <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
@@ -38,6 +40,7 @@ export function PhrasePage({ eyebrow, h1, lead, points, ctaLabel, links }: Phras
           </p>
         </Reveal>
 
+        {photoDemo && <PhotoExample page="photos" />}
         <ul className="mt-12 grid gap-3">
           {points.map((p, i) => (
             <Reveal

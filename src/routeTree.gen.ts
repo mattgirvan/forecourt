@@ -32,6 +32,7 @@ import { Route as NewsletterUnsubscribedRouteImport } from './routes/newsletter/
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiBuildSendRouteImport } from './routes/api/build/send'
 import { Route as ApiBuildTokenStatusRouteImport } from './routes/api/build/token-status'
+import { Route as ApiCronBillingRouteImport } from './routes/api/cron/billing'
 import { Route as ApiCronMigrationsRouteImport } from './routes/api/cron/migrations'
 import { Route as ApiCronNewsletterRouteImport } from './routes/api/cron/newsletter'
 import { Route as ApiDeskEventsRouteImport } from './routes/api/desk/events'
@@ -157,6 +158,11 @@ const ApiBuildTokenStatusRoute = ApiBuildTokenStatusRouteImport.update({
   path: '/api/build/token-status',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCronBillingRoute = ApiCronBillingRouteImport.update({
+  id: '/api/cron/billing',
+  path: '/api/cron/billing',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCronMigrationsRoute = ApiCronMigrationsRouteImport.update({
   id: '/api/cron/migrations',
   path: '/api/cron/migrations',
@@ -229,6 +235,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/build/send': typeof ApiBuildSendRoute
   '/api/build/token-status': typeof ApiBuildTokenStatusRoute
+  '/api/cron/billing': typeof ApiCronBillingRoute
   '/api/cron/migrations': typeof ApiCronMigrationsRoute
   '/api/cron/newsletter': typeof ApiCronNewsletterRoute
   '/api/desk/events': typeof ApiDeskEventsRoute
@@ -263,6 +270,7 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/build/send': typeof ApiBuildSendRoute
   '/api/build/token-status': typeof ApiBuildTokenStatusRoute
+  '/api/cron/billing': typeof ApiCronBillingRoute
   '/api/cron/migrations': typeof ApiCronMigrationsRoute
   '/api/cron/newsletter': typeof ApiCronNewsletterRoute
   '/api/desk/events': typeof ApiDeskEventsRoute
@@ -298,6 +306,7 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/build/send': typeof ApiBuildSendRoute
   '/api/build/token-status': typeof ApiBuildTokenStatusRoute
+  '/api/cron/billing': typeof ApiCronBillingRoute
   '/api/cron/migrations': typeof ApiCronMigrationsRoute
   '/api/cron/newsletter': typeof ApiCronNewsletterRoute
   '/api/desk/events': typeof ApiDeskEventsRoute
@@ -334,6 +343,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/build/send'
     | '/api/build/token-status'
+    | '/api/cron/billing'
     | '/api/cron/migrations'
     | '/api/cron/newsletter'
     | '/api/desk/events'
@@ -368,6 +378,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/build/send'
     | '/api/build/token-status'
+    | '/api/cron/billing'
     | '/api/cron/migrations'
     | '/api/cron/newsletter'
     | '/api/desk/events'
@@ -402,6 +413,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/build/send'
     | '/api/build/token-status'
+    | '/api/cron/billing'
     | '/api/cron/migrations'
     | '/api/cron/newsletter'
     | '/api/desk/events'
@@ -437,6 +449,7 @@ export interface RootRouteChildren {
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiBuildSendRoute: typeof ApiBuildSendRoute
   ApiBuildTokenStatusRoute: typeof ApiBuildTokenStatusRoute
+  ApiCronBillingRoute: typeof ApiCronBillingRoute
   ApiCronMigrationsRoute: typeof ApiCronMigrationsRoute
   ApiCronNewsletterRoute: typeof ApiCronNewsletterRoute
   ApiDeskEventsRoute: typeof ApiDeskEventsRoute
@@ -611,6 +624,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBuildTokenStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cron/billing': {
+      id: '/api/cron/billing'
+      path: '/api/cron/billing'
+      fullPath: '/api/cron/billing'
+      preLoaderRoute: typeof ApiCronBillingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/cron/migrations': {
       id: '/api/cron/migrations'
       path: '/api/cron/migrations'
@@ -701,6 +721,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiBuildSendRoute: ApiBuildSendRoute,
   ApiBuildTokenStatusRoute: ApiBuildTokenStatusRoute,
+  ApiCronBillingRoute: ApiCronBillingRoute,
   ApiCronMigrationsRoute: ApiCronMigrationsRoute,
   ApiCronNewsletterRoute: ApiCronNewsletterRoute,
   ApiDeskEventsRoute: ApiDeskEventsRoute,

@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
  * Nothing here opens on page load: the sheet opens only from a tap.
  */
 
-export const NEWSLETTER_LINE = "Product news, new features and pricing changes. About one email a month.";
+export const NEWSLETTER_LINE = "Up to four welcome emails in the first fortnight, then roughly monthly product and pricing updates.";
 
 /* ---------- Sheet open state, shared by every trigger ---------- */
 let sheetOpen = false;

@@ -36,7 +36,7 @@ export function StartTrialButton() {
   return (
     <Button variant="secondary" className="rounded-full" asChild>
       <Link to="/account" search={TRIAL_START}>
-        Start the 60-day trial: {trialPrice} <ArrowRight aria-hidden className="size-4" />
+        Invited pilot · {trialPrice} <ArrowRight aria-hidden className="size-4" />
       </Link>
     </Button>
   );
@@ -56,7 +56,7 @@ export function DemoTrialButtons({ className }: { className?: string }) {
 export function TrialNote({ className }: { className?: string }) {
   return (
     <p className={"mx-auto max-w-md text-[13px] leading-relaxed text-muted " + (className ?? "")}>
-      The trial is for one dealership: {trialPrice} for 60 days, and it comes off the setup if you stay.
+      The pilot is by invitation for one dealership. {trialPrice} for 60 days, and it comes off the setup if you stay.
     </p>
   );
 }
@@ -68,7 +68,7 @@ export function DemoTrialBand({ id }: { id?: string }) {
       <div className="mx-auto max-w-3xl rounded-[1.75rem] border border-line bg-surface/90 px-6 py-9 text-center sm:px-9">
         <p className="text-[13px] font-medium text-muted">See it on your own desk</p>
         <h2 className="mx-auto mt-2 max-w-xl text-2xl font-semibold tracking-tight sm:text-3xl">
-          Try Forecourt for 60 days, or see it in a demo.
+          See Forecourt in a 15-minute demo.
         </h2>
         <DemoTrialButtons className="mt-6" />
         <TrialNote className="mt-4" />

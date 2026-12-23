@@ -6,6 +6,7 @@ import { SUPABASE_URL } from "@/lib/sb";
 import { seedPaidOrder } from "@/lib/server/build";
 import { sendPaymentFailedEmail, sendStaffAlert, sendThankYouEmail } from "@/lib/server/journey-email";
 import {
+  closeUnpaidOrder,
   handleStripeWebhook,
   supabasePaymentStore,
   type SupabaseLike,
@@ -55,6 +56,9 @@ export const Route = createFileRoute("/api/stripe/webhook")({
                   const { completePaidPlanChange, planChangeDeps } = await import("@/lib/server/plan-change-server");
                   return completePaidPlanChange(sb, session as never, planChangeDeps(stripe));
                 }
+              : undefined,
+            orderClosed: sb
+              ? (session, outcome) => closeUnpaidOrder(sb as unknown as SupabaseLike, session, outcome)
               : undefined,
             // Plan change Checkout expired or failed: cancel the request.
             planChangeExpired: sb

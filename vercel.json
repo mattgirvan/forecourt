@@ -79,6 +79,7 @@
     }
   ],
   "crons": [
+    { "path": "/api/cron/billing", "schedule": "15 7 * * *" },
     {
       "path": "/api/cron/newsletter",
       "schedule": "0 9 * * *"

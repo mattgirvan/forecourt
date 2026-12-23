@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Lockup } from "@/components/mark";
 import { NewsletterForm } from "@/components/newsletter-form";
-import { openNewsletterSheet } from "@/components/newsletter-reach";
+import { NEWSLETTER_LINE, openNewsletterSheet } from "@/components/newsletter-reach";
 import { LEGAL, LEGAL_LINKS } from "@/lib/legal";
 import { SITE } from "@/lib/site";
 
@@ -15,7 +15,7 @@ export function SiteFooter() {
         <div>
           <p className="text-sm font-medium">Forecourt updates</p>
           <p className="mt-1 text-[13px] leading-relaxed text-muted">
-            Product news, new features and pricing changes. About one email a month.
+            {NEWSLETTER_LINE}
           </p>
         </div>
         <NewsletterForm />

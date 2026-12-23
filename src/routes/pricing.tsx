@@ -33,13 +33,13 @@ export function PricingPage() {
             Site, franchise, or group.
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-base text-muted">
-            A 60-day trial exists for one site. Franchise and group are a 12-month subscription.
+            The first Site pilots are by invitation. Book a demo to discuss your stock list. Your 60 days start when you confirm access.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <BookDemoButton />
             <Button variant="secondary" className="rounded-full" asChild>
               <Link to="/account" search={TRIAL_START}>
-                Start the 60-day trial: {gbpPence(PLANS.site.trialPence!)}
+                Invited? Set up your pilot for {gbpPence(PLANS.site.trialPence!)}
               </Link>
             </Button>
           </div>
@@ -84,13 +84,13 @@ export function PricingPage() {
                   {t.trial && t.trialPence ? (
                     <Button asChild>
                       <Link to="/account" search={{ plan: t.id, billing: "trial" }}>
-                        60 days: {gbpPence(t.trialPence)}
+                        Invited pilot · {gbpPence(t.trialPence)}
                       </Link>
                     </Button>
                   ) : null}
                   <Button variant={t.trial ? "secondary" : "default"} asChild>
-                    <Link to="/account" search={{ plan: t.id, billing: "subscription" }}>
-                      {t.contractMonths ? "Start 12-month contract" : "Subscribe"}
+                    <Link to="/contact">
+                      Discuss {t.name}
                     </Link>
                   </Button>
                 </div>
