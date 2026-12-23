@@ -151,3 +151,63 @@ describe("build eligibility", () => {
     }
   });
 });
+
+import { migrations, schemaSource, verifyBinding, verifyDeskSchema } from "./desk-release.ts";
+describe("Desk release checks", () => {
+  const rows = Object.entries(migrations).map(([name, sha]) => ({ name, type: "file", sha }));
+  it("allows the known schema and stops on missing, modified or unreviewed SQL", () => {
+    assert.equal(rows.length, 11);
+    verifyDeskSchema([...rows].reverse());
+    assert.throws(() => verifyDeskSchema(rows.slice(0, -1)));
+    assert.throws(() => verifyDeskSchema(rows.map(r => ({ ...r, sha: "changed" }))));
+    assert.throws(() => verifyDeskSchema([...rows, { name: "0012_new.sql", type: "file", sha: "new" }]));
+  });
+  it("rejects a different dealership even when the repository slug collides", () => {
+    const raw = JSON.stringify({ tenantId: 8, repo: "desk-test", schemaSource });
+    verifyBinding(raw, 8, "desk-test");
+    assert.throws(() => verifyBinding(raw, 9, "desk-test"));
+    assert.throws(() => verifyBinding(raw, 8, "desk-other"));
+    assert.throws(() => verifyBinding("{}", 8, "desk-test"));
+  });
+});
+
+import { scaffoldDeskRepo } from "./desk-scaffold.ts";
+it("resumes after an interrupted tenant write without creating another repo or touching another file", async () => {
+  const oldToken = process.env.GH_TEMPLATE_TOKEN;
+  const original = globalThis.fetch;
+  let creates = 0;
+  let stops = 1;
+  const files = new Map<string, string>();
+  const writes: string[] = [];
+  const pack = { slug: "example", brief: {} } as Parameters<typeof scaffoldDeskRepo>[0];
+  try {
+    process.env.GH_TEMPLATE_TOKEN = "mock";
+    globalThis.fetch = async (url, init) => {
+      const path = String(url).split("/contents/")[1];
+      if (String(url).endsWith("/generate")) {
+        creates++;
+        return new Response(null, { status: 201 });
+      }
+      if (!path) return creates ? Response.json({ private: true, archived: false, full_name: "mattgirvan/desk-example" })
+        : new Response(null, { status: 404 });
+      if (path === "supabase/migrations") return Response.json(Object.entries(migrations).map(([name, sha]) => ({ name, sha, type: "file" })));
+      if (init?.method === "PUT") {
+        if (path === "tenant.json" && stops-- > 0) return new Response("interrupted", { status: 503 });
+        writes.push(path);
+        files.set(path, JSON.parse(String(init.body)).content);
+        return Response.json({});
+      }
+      return files.has(path) ? Response.json({ sha: "sha", content: files.get(path) }) : new Response(null, { status: 404 });
+    };
+    await assert.rejects(scaffoldDeskRepo(pack, 8), /interrupted/);
+    await assert.rejects(scaffoldDeskRepo(pack, 9), /different file/);
+    await scaffoldDeskRepo(pack, 8);
+    await scaffoldDeskRepo(pack, 8);
+    assert.equal(creates, 1);
+    assert.deepEqual(writes, [".forecourt-release.json", "tenant.json"]);
+  } finally {
+    globalThis.fetch = original;
+    if (oldToken === undefined) delete process.env.GH_TEMPLATE_TOKEN;
+    else process.env.GH_TEMPLATE_TOKEN = oldToken;
+  }
+});

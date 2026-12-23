@@ -2,6 +2,7 @@
  * Phase 1 desk scaffold: create desk-<slug> from mattgirvan/forecourt-desk
  * and write the locked tenant.json. No Supabase / Vercel yet.
  */
+import { migrations, schemaSource, verifyBinding, verifyDeskSchema } from "./desk-release.ts";
 import { deskInstallStep, deskPreviewCheck } from "../desk-install.ts";
 import { createRequire } from "node:module";
 import nodeProcess from "node:process";
@@ -238,6 +239,10 @@ async function repoExists(token: string, repo: string): Promise<boolean> {
     const body = await res.text();
     throw new Error(`GitHub could not check ${repo}: ${res.status} ${body.slice(0, 200)}`);
   }
+  const details = await res.json();
+  if (details.private !== true || details.full_name !== DESK_OWNER + "/" + repo || details.archived !== false) {
+    throw new Error("Build paused. Check the private repository name and archive status.");
+  }
   return true;
 }
 
@@ -252,7 +257,7 @@ async function createFromTemplate(token: string, repo: string): Promise<void> {
     }),
   });
   if (res.status === 201 || res.status === 202) return;
-  if (res.status === 422 && (await repoExists(token, repo))) return;
+  if (res.status === 422) throw new Error("Repository creation conflicted. Check ownership before retrying.");
   const body = await res.text();
   throw new Error(
     `Could not create ${repo} from ${DESK_TEMPLATE_OWNER}/${DESK_TEMPLATE_REPO}: ${res.status} ${body.slice(0, 300)}`,
@@ -290,9 +295,12 @@ async function putFile(
   path: string,
   content: string | Buffer,
   message: string,
+  createOnly = false,
 ): Promise<void> {
   const existing = await getFile(token, repo, path);
+  if (createOnly && existing) throw new Error("Build paused. Repository already has a release record.");
   const bytes = typeof content === "string" ? Buffer.from(content, "utf8") : content;
+  if (existing?.content && Buffer.from(existing.content, "base64").equals(bytes)) return;
   const body: Record<string, string> = {
     message,
     content: bytes.toString("base64"),
@@ -346,7 +354,8 @@ export async function resolveLogoBytes(
   return { bytes: buf, path: `public/brand/logo.${ext}` };
 }
 
-export async function scaffoldDeskRepo(pack: TenantPack): Promise<ScaffoldResult> {
+export async function scaffoldDeskRepo(pack: TenantPack, tenantId: number): Promise<ScaffoldResult> {
+  if (!Number.isSafeInteger(tenantId) || tenantId <= 0 || !pack.slug.trim()) throw new Error("Invalid dealership.");
   const token = await requireGhTemplateTokenAsync();
   const repo = deskRepoName(pack.slug);
   const existed = await repoExists(token, repo);
@@ -357,6 +366,19 @@ export async function scaffoldDeskRepo(pack: TenantPack): Promise<ScaffoldResult
     created = true;
   }
 
+  const binding = ".forecourt-release.json";
+  if (!created) {
+    const saved = await getFile(token, repo, binding);
+    if (!saved?.content) throw new Error("Build paused. Existing repository has no verified dealership record. Review it manually.");
+    verifyBinding(Buffer.from(saved.content, "base64").toString("utf8"), tenantId, repo);
+  }
+  const listing = await gh(token, `/repos/${DESK_OWNER}/${repo}/contents/supabase/migrations`);
+  if (!listing.ok) throw new Error("Build paused. Could not read Desk migrations.");
+  verifyDeskSchema(await listing.json());
+  if (created) {
+    await putFile(token, repo, binding, JSON.stringify({ tenantId, repo, schemaSource, migrations }, null, 2) + "\n",
+      "Record dealership and verified Desk schema", true);
+  }
   const json = `${JSON.stringify(tenantJson(pack), null, 2)}\n`;
   await putFile(
     token,

@@ -107,14 +107,18 @@ export async function executeSendToBuild(
     tenantId,
   });
 
-  await sb
+  const claim = sb
     .from("tenants")
     .update({
-      stage: "build",
+      ...(["live", "testing"].includes(t.stage) ? {} : { stage: "build" }),
       pack_json: JSON.stringify(pack),
       repo_slug: repo,
     })
-    .eq("id", tenantId);
+    .eq("id", tenantId).eq("user_id", t.user_id).eq("status", t.status)
+    .is("archived_at", null).is("cancelled_at", null);
+  const { data: saved, error: saveError } = await (t.stage == null ? claim.is("stage", null) : claim.eq("stage", t.stage))
+    .select("id").maybeSingle();
+  if (saveError || !saved) throw new Error("Build paused. Refresh the dealership before retrying.");
 
   const claimedAt = new Date().toISOString();
   const { data: job, error: jobErr } = await sb
@@ -131,9 +135,9 @@ export async function executeSendToBuild(
   if (jobErr || !job) throw new Error(jobErr?.message ?? "Could not queue the build job.");
 
   try {
-    const result = await scaffoldDeskRepo(pack);
+    const result = await scaffoldDeskRepo(pack, tenantId);
     const finishedAt = new Date().toISOString();
-    await sb
+    const { data: recorded, error: recordError } = await sb
       .from("build_jobs")
       .update({
         status: "succeeded",
@@ -141,8 +145,8 @@ export async function executeSendToBuild(
         repo_html_url: result.htmlUrl,
         finished_at: finishedAt,
       })
-      .eq("id", job.id);
-    await sb.from("tenants").update({ repo_slug: result.repo }).eq("id", tenantId);
+      .eq("id", job.id).select("id").maybeSingle();
+    if (recordError || !recorded) throw new Error("Repository prepared but the job receipt was not confirmed. Check before retrying.");
     const body = result.created
       ? `Private repo ${result.repo} created from forecourt-desk. tenant.json locked. Supabase and Vercel are still manual.`
       : `Repo ${result.repo} already existed, so tenant.json was updated. Supabase and Vercel are still manual.`;
