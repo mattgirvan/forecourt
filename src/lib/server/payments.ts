@@ -441,7 +441,8 @@ export type WebhookDeps = {
   planChange?: (session: CheckoutSessionLike) => Promise<WebhookResult>;
   /** customer.subscription.updated: lands a booked plan change when its schedule fires. */
   planSchedule?: (subscriptionId: string) => Promise<WebhookResult>;
-  /** checkout.session.expired / async_payment_failed for a plan change: cancel the request. */
+  /** Standard orders never use the plan-change cancellation handler. */
+  orderClosed?: (session: CheckoutSessionLike, outcome: "expired" | "failed") => Promise<WebhookResult>;
   planChangeExpired?: (session: CheckoutSessionLike) => Promise<WebhookResult>;
 };
 
@@ -473,14 +474,18 @@ export async function handleStripeWebhook(
     return { status: 400, body: "bad signature" };
   }
 
+  const closeEvent = event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed";
+  const checkout = event.data.object as unknown as CheckoutSessionLike;
+  const closePlan = closeEvent && checkout.metadata?.kind === "plan_change";
+  const closeOrder = closeEvent && !!checkout.metadata?.order_id &&
+    ["trial", "subscription", "convert"].includes(checkout.metadata?.kind ?? "");
   const handled =
     event.type === "checkout.session.completed" ||
     event.type === "checkout.session.async_payment_succeeded" ||
     event.type === "customer.subscription.deleted" ||
     (event.type === "customer.subscription.updated" && !!deps.planSchedule) ||
-    ((event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") &&
-      (event.data.object as { metadata?: Record<string, string> | null }).metadata?.kind === "plan_change" &&
-      !!deps.planChangeExpired) ||
+    (closePlan && !!deps.planChangeExpired) ||
+    closeOrder ||
     isInvoiceEvent(event.type);
   if (!handled) return { status: 200, body: "ignored" };
 
@@ -504,8 +509,10 @@ export async function handleStripeWebhook(
         event.data.object as unknown as InvoiceLike,
       );
     }
-    if ((event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") && deps.planChangeExpired) {
-      return await deps.planChangeExpired(event.data.object as unknown as CheckoutSessionLike);
+    if (closePlan && deps.planChangeExpired) return await deps.planChangeExpired(checkout);
+    if (closeOrder) {
+      if (!deps.orderClosed) return { status: 500, body: "order closure not configured" };
+      return await deps.orderClosed(checkout, event.type === "checkout.session.expired" ? "expired" : "failed");
     }
     if (event.type === "customer.subscription.updated") {
       const id = (event.data.object as { id?: string }).id;
@@ -821,4 +828,28 @@ export function supabasePaymentStore(
     },
     seedPaid: seed,
   };
+}
+
+// One conditional write. A retry, stale session, or payment that won the race
+// cannot downgrade an order. A later verified payment can still take precedence.
+export async function closeUnpaidOrder(
+  sb: SupabaseLike,
+  session: CheckoutSessionLike,
+  outcome: "expired" | "failed",
+): Promise<WebhookResult> {
+  const id = Number(session.metadata?.order_id);
+  const tenant = Number(session.metadata?.tenant_id);
+  if (!Number.isSafeInteger(id) || id < 1 || !Number.isSafeInteger(tenant) || tenant < 1 ||
+      !session.id || session.payment_status !== "unpaid") {
+    return { status: 200, body: "ignored" };
+  }
+  const { data, error } = await sb.from("orders")
+    .update({ status: outcome })
+    .eq("id", id)
+    .eq("tenant_id", tenant)
+    .eq("stripe_session_id", session.id)
+    .eq("status", "pending")
+    .select("id");
+  if (error) throw new Error("Could not record Checkout outcome");
+  return { status: 200, body: Array.isArray(data) && data.length ? outcome : "unchanged" };
 }
