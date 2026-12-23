@@ -301,8 +301,8 @@ export type ThankYouData = {
 function paidLine(d: ThankYouData) {
   if (d.kind === "trial") {
     return {
-      html: `Today you paid <span style="color:${C.fg};">${gbp(d.paidPence)}</span> for your 60-day trial. If you stay, it comes off the setup.`,
-      text: `Today you paid ${gbp(d.paidPence)} for your 60-day trial. If you stay, it comes off the setup.`,
+      html: `Today you paid <span style="color:${C.fg};">${gbp(d.paidPence)}</span> for your 60-day trial. Confirm access in your account when your desk is ready to start the 60 days. Convert during the trial to apply the fee to setup.`,
+      text: `Today you paid ${gbp(d.paidPence)} for your 60-day trial. Confirm access in your account when your desk is ready to start the 60 days. Convert during the trial to apply the fee to setup.`,
     };
   }
   if (d.monthlyChargedToday) {

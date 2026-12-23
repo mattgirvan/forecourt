@@ -11,14 +11,12 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { env } from "../env.server.ts";
 
-/** Service role client, or null when the key is not set. Same as sbAdmin, kept free of `@/` imports for tests. */
-// Forecourt control plane only (hxodmtmrnpxzkfwhrsjg), same as src/lib/sb.ts.
-const FORECOURT_SUPABASE_URL = "https://hxodmtmrnpxzkfwhrsjg.supabase.co";
+import { SUPABASE_URL } from "../control-plane.ts";
 
 function sbAdmin(): SupabaseClient | null {
   const key = env("SUPABASE_SERVICE_ROLE_KEY") ?? env("GROK_SUPABASE_SERVICE_ROLE_KEY");
   if (!key) return null;
-  return createClient(FORECOURT_SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  return createClient(SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
 export const FUNNEL_EVENTS = [

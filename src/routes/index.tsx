@@ -2,15 +2,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { ContactPromo } from "@/components/contact-promo";
-import { NewsletterForm } from "@/components/newsletter-form";
-import { HomeCrmComparison } from "@/components/home-crm-comparison";
+import { PhotoExample } from "@/components/photo-example";
+
 import { HomeScrollScenes } from "@/components/home-scroll-scenes";
 import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { AfterYouPayStrip } from "@/components/journey/after-you-pay";
 import { PLANS, gbpPence } from "@/lib/catalog";
 import { HOME_SEO, homeJsonLd, pageHead } from "@/lib/seo";
-import { DemoTrialButtons, DemoTrialBand, TrialNote } from "@/components/demo-trial-cta";
+import { BookDemoButton, DemoTrialBand } from "@/components/demo-trial-cta";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -49,7 +49,7 @@ const pieces = [
   {
     n: "01",
     title: "Stock",
-    line: "Pulled from the system you already run. Plus where the keys are, and how long it’s been sitting.",
+    line: "Import a stock spreadsheet to see recorded key locations and days in stock.",
   },
   {
     n: "02",
@@ -82,7 +82,7 @@ const floorGaps = [
     cta: "See the smart key locator",
   },
   {
-    title: "Has it been photographed",
+    title: "Has it been photographed?",
     line: "On the ramp, in the studio, done. The listing does not wait on a WhatsApp.",
     href: "/for/photo-status" as const,
     cta: "See car photo status",
@@ -122,34 +122,31 @@ const steps = [
 function Home() {
   return (
     <SiteShell>
-      <section className="px-4 pb-8 pt-16 text-center sm:px-6 sm:pt-24">
+      <section className="px-4 pb-8 pt-8 text-center sm:px-6 sm:pt-12">
         <p className="rise text-[13px] font-medium tracking-wide text-muted">
-          Automation OS for Dealerships
+          Stock and handovers for UK dealerships
         </p>
         <h1
-          className="rise mx-auto mt-5 max-w-3xl text-[2.75rem] font-semibold leading-[1.02] tracking-tight sm:text-7xl"
+          className="rise mx-auto mt-5 max-w-3xl text-[2.25rem] font-semibold leading-[1.02] tracking-tight sm:text-6xl"
           style={{ animationDelay: "90ms" }}
         >
-          The screen on the sales desk.
+          Which cars are still waiting for photos?
         </h1>
         <p
           className="rise mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
           style={{ animationDelay: "180ms" }}
         >
-          Not another stock system. It ties into the one you already pay for, and does the floor work that system never did.
+          Forecourt gives sales, your showroom host and your vehicle progressor one shared stock list alongside your CRM. Try it below with four sample cars.
         </p>
         <div className="rise mt-9" style={{ animationDelay: "260ms" }}>
-          <DemoTrialButtons />
-          <TrialNote className="mt-4" />
-          <div className="mt-3">
-            <Link
-              to="/how"
-              className="inline-flex min-h-11 items-center gap-1 text-sm font-medium text-muted underline-offset-4 hover:text-fg hover:underline"
-            >
-              How it works <ArrowRight aria-hidden className="size-4" />
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <BookDemoButton />
+            <Link to="/pricing" className="inline-flex min-h-11 items-center gap-1 text-sm underline underline-offset-4">
+              See pricing and the {gbpPence(PLANS.site.trialPence!)} pilot <ArrowRight aria-hidden className="size-4" />
             </Link>
           </div>
         </div>
+        <PhotoExample />
         <div
           className="rise mx-auto mt-14 max-w-5xl overflow-hidden rounded-[2rem] border border-line shadow-soft sm:rounded-[2.5rem]"
           style={{ animationDelay: "340ms" }}
@@ -189,7 +186,7 @@ function Home() {
             You already have a system. This sits next to it.
           </h2>
           <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-muted">
-            Your CRM, the DMS, the manufacturer portal: they hold the book. They were never built for the person standing next to the car. Forecourt pulls from what you already run, and keeps the floor moving.
+            Keep your CRM. Start with an Excel or CSV stock export. Your team updates photo progress in Forecourt. Ask us to confirm compatibility before ordering a manufacturer feed.
           </p>
         </Reveal>
         <div className="mt-12 grid gap-3 sm:grid-cols-2">
@@ -211,8 +208,6 @@ function Home() {
           ))}
         </div>
       </section>
-
-      <HomeCrmComparison />
 
       <ContactPromo />
 
@@ -268,21 +263,6 @@ function Home() {
             Built for the person standing next to the car.
           </p>
         </div>
-      </section>
-
-      <section id="home-newsletter" className="px-4 py-8 sm:px-6">
-        <Reveal>
-          <div className="mx-auto grid max-w-3xl gap-5 rounded-[1.75rem] border border-line bg-surface/90 px-6 py-8 sm:px-9">
-            <div>
-              <p className="text-[13px] font-medium text-muted">Not ready to talk yet</p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight">Hear when the desk gets better.</h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted">
-                Product news, new features and pricing changes. About one email a month.
-              </p>
-            </div>
-            <NewsletterForm />
-          </div>
-        </Reveal>
       </section>
 
       <DemoTrialBand id="demo" />

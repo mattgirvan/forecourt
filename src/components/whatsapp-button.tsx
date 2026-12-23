@@ -18,7 +18,7 @@ export function WhatsAppButton() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   if (isProductPath(pathname)) return null;
 
-  const contactMobileHide = pathname === "/contact" || pathname.startsWith("/contact/");
+  const contactMobileHide = pathname === "/pricing" || pathname === "/contact" || pathname.startsWith("/contact/");
 
   return (
     <a

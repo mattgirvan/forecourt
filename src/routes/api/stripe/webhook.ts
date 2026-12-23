@@ -2,10 +2,11 @@ import { dedupe, recordFunnelEvent } from "@/lib/server/funnel-events";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { env } from "@/lib/env.server";
-import { SUPABASE_URL } from "@/lib/sb";
+import { SUPABASE_URL, usesForecourtDatabase } from "@/lib/control-plane";
 import { seedPaidOrder } from "@/lib/server/build";
 import { sendPaymentFailedEmail, sendStaffAlert, sendThankYouEmail } from "@/lib/server/journey-email";
 import {
+  closeUnpaidOrder,
   handleStripeWebhook,
   supabasePaymentStore,
   type SupabaseLike,
@@ -37,6 +38,7 @@ export const Route = createFileRoute("/api/stripe/webhook")({
         const result = await handleStripeWebhook(
           {
             stripeSecret: secret,
+            liveOnly: usesForecourtDatabase || env("VERCEL_ENV") === "production",
             webhookSecret: env("STRIPE_WEBHOOK_SECRET") ?? env("GROK_STRIPE_WEBHOOK_SECRET"),
             store: sb
               ? supabasePaymentStore(sb as unknown as SupabaseLike, (tenantId, actor) =>
@@ -55,6 +57,9 @@ export const Route = createFileRoute("/api/stripe/webhook")({
                   const { completePaidPlanChange, planChangeDeps } = await import("@/lib/server/plan-change-server");
                   return completePaidPlanChange(sb, session as never, planChangeDeps(stripe));
                 }
+              : undefined,
+            orderClosed: sb
+              ? (session, outcome) => closeUnpaidOrder(sb as unknown as SupabaseLike, session, outcome)
               : undefined,
             // Plan change Checkout expired or failed: cancel the request.
             planChangeExpired: sb

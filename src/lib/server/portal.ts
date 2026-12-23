@@ -638,15 +638,22 @@ export const runBillingAction = createServerFn({ method: "POST" })
       const priorStatus = (tenant.status as string | null) ?? null;
       // A cancelled or refunded file keeps that status and is never billed.
       const ended = tenantEnded(priorStatus);
-      const { error: up } = await admin
+      if (!loaded.data || ended || signedOff || !priorStatus) throw new Error("This file cannot be signed off. Refresh the file.");
+      const signOff = admin
         .from("tenants")
         .update({
           signed_off_at: new Date().toISOString(),
-          ...(ended ? {} : { status: "live" }),
+          status: "live",
           stage: "live",
         })
-        .eq("id", data.tenantId);
-      if (up && !ended) await admin.from("tenants").update({ status: "live" }).eq("id", data.tenantId);
+        .eq("id", data.tenantId)
+        .eq("status", priorStatus)
+        .is("cancelled_at", null)
+        .is("signed_off_at", null)
+        .is("archived_at", null);
+      const { data: saved, error: up } = await (loaded.data.stage == null
+        ? signOff.is("stage", null) : signOff.eq("stage", loaded.data.stage)).select("id").maybeSingle();
+      if (up || !saved) throw new Error("Sign-off was not confirmed. Refresh the file before continuing.");
       await trail(`Signed off live by ${email}. Setup is not refundable.`);
       // Monthly billing starts at go live; a no-op if it is already running.
       const { message: billingMessage } = await startMonthlyForTenant(admin, data.tenantId, email, { priorStatus });
@@ -665,6 +672,7 @@ export const runBillingAction = createServerFn({ method: "POST" })
     const subId = located.subId;
     const customerId = located.customerId;
     const bits: string[] = [];
+    if (data.action !== "refund" && data.action !== "cancel") throw new Error("Unknown billing action.");
 
     if (data.action === "cancel") {
       if (subId) {
@@ -713,11 +721,15 @@ export const runBillingAction = createServerFn({ method: "POST" })
           bits.push(e instanceof Error ? e.message : "Could not cancel the subscription.");
         }
       }
-      if (target.sessionId) {
-        await admin.from("orders").update({ status: "refunded" }).eq("stripe_session_id", target.sessionId);
-      } else {
-        await admin.from("orders").update({ status: "refunded" }).eq("tenant_id", data.tenantId);
-      }
+      // Never mark every order on the account refunded for one legacy invoice.
+      const receipt = admin.from("orders").select("id").eq("tenant_id", data.tenantId).eq("status", "paid");
+      const matched = target.sessionId ? receipt.eq("stripe_session_id", target.sessionId)
+        : ownSub ? receipt.eq("stripe_subscription_id", ownSub) : null;
+      const found = matched ? await matched.maybeSingle() : null;
+      const saved = found?.data && !found.error ? await admin.from("orders").update({ status: "refunded" })
+        .eq("id", found.data.id).eq("tenant_id", data.tenantId).eq("status", "paid").select("id").maybeSingle() : null;
+      const receiptMissing = !saved?.data || saved.error;
+      if (receiptMissing) bits.push("Refund needs reconciliation. Verify the order in Stripe before any further action.");
     }
 
     const status = data.action === "refund" ? "refunded" : "cancelled";
@@ -729,8 +741,12 @@ export const runBillingAction = createServerFn({ method: "POST" })
     // Keep the site's own subscription on the file, never a duplicate's.
     const keepSub = located.refundSubId ?? subId;
     if (keepSub) patch.stripe_subscription_id = keepSub;
-    const { error: up } = await admin.from("tenants").update(patch).eq("id", data.tenantId);
-    if (up) await admin.from("tenants").update({ status }).eq("id", data.tenantId);
+    const { data: savedFile, error: up } = await admin.from("tenants").update(patch)
+      .eq("id", data.tenantId).select("id").maybeSingle();
+    if (up || !savedFile) {
+      await trail("Billing action needs reconciliation. " + bits.join(" "));
+      throw new Error("Stripe may have processed this action but the file update was not confirmed. Check Stripe before retrying.");
+    }
 
     const message = bits.join(" ");
     await trail(`${data.action} by ${email}. ${message}`);

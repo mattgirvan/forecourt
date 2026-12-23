@@ -19,17 +19,18 @@ export const Route = createFileRoute("/for/photo-status")({
 function PhotoStatusPage() {
   return (
     <PhrasePage
+      photoDemo
       eyebrow="Photo status"
-      h1="Photo status the floor can trust"
-      lead="Listing waiting on a WhatsApp photo thread again? Forecourt shows photo status on the floor, on the ramp, in the studio, done, so stock does not stall."
+      h1="Which cars still need photos?"
+      lead="Start with your stock spreadsheet. Filter the list to see what is waiting for photographs and update each car as it moves through preparation."
       points={[
         {
           title: "On the ramp, in the studio, done",
-          line: "The floor sees photo status without opening a chat thread.",
+          line: "A progressor can mark a vehicle as on the ramp. When photography is complete, an authorised team member marks it done.",
         },
         {
           title: "Beside your CRM",
-          line: "Your stock book stays where it is. Photo progress sits on the desk next to it.",
+          line: "Photo status tracks preparation. Your team still publishes the advert and checks it is live.",
         },
       ]}
       ctaLabel="Book a 15-minute demo"

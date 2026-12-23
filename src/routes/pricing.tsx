@@ -5,7 +5,7 @@ import { SiteShell } from "@/components/site-shell";
 import { NewsletterBlock } from "@/components/newsletter-reach";
 import { Button } from "@/components/ui/button";
 import { AfterYouPayStrip } from "@/components/journey/after-you-pay";
-import { PLAN_ORDER, PLANS, gbpPence } from "@/lib/catalog";
+import { PLAN_ORDER, PLANS, gbpPence, setupDuePence } from "@/lib/catalog";
 import { DoorsOneLiner } from "@/components/trust/doors-map";
 import { SeatMatrix } from "@/components/trust/seat-matrix";
 import { LEGAL } from "@/lib/legal";
@@ -33,20 +33,35 @@ export function PricingPage() {
             Site, franchise, or group.
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-base text-muted">
-            A 60-day trial exists for one site. Franchise and group are a 12-month subscription.
+            The first Site pilots are by invitation. Book a demo to discuss your stock list. Your 60 days start when you confirm access.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <BookDemoButton />
             <Button variant="secondary" className="rounded-full" asChild>
               <Link to="/account" search={TRIAL_START}>
-                Start the 60-day trial: {gbpPence(PLANS.site.trialPence!)}
+                Invited? Set up your pilot for {gbpPence(PLANS.site.trialPence!)}
               </Link>
             </Button>
           </div>
-          <p className="mx-auto mt-4 max-w-md text-[13px] leading-relaxed text-muted">
-            The {gbpPence(PLANS.site.trialPence!)} comes off the setup if you stay.
-          </p>
         </Reveal>
+
+        <section aria-labelledby="pilot-price" className="mt-10 rounded-3xl border border-line bg-surface p-6 sm:p-8">
+          <h2 id="pilot-price" className="text-xl font-semibold tracking-tight">What one dealership pays</h2>
+          <ol className="my-6 grid gap-5 sm:grid-cols-3">
+            {[
+              ["60-day pilot", gbpPence(PLANS.site.trialPence!), "Paid before setup. Confirm access, stock and staff roles to start the 60 days."],
+              ["If you continue", gbpPence(setupDuePence("site","subscription",true)), "The pilot fee comes off the full setup price if you continue within 60 days."],
+              ["Monthly subscription", gbpPence(PLANS.site.monthPence), "Starts at go-live or 180 days after payment, whichever comes first. If already live, the first month is due at conversion."],
+            ].map(([title,price,detail])=>(
+              <li key={title} className="border-l-2 border-[#edb859] pl-4">
+                <h3 className="text-sm font-medium">{title}</h3>
+                <p className="my-1 text-3xl font-semibold tracking-tight">{price}</p>
+                <p className="text-sm leading-relaxed text-muted">{detail}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="border-t border-line pt-4 text-sm text-muted">If you stop after the pilot, the desk closes and there’s no monthly subscription. The pilot fee is non-refundable once setup starts. {LEGAL.vat} <Link className="underline" to="/terms">Read the terms</Link></p>
+        </section>
 
         <div className="mt-16 grid gap-4 text-left lg:grid-cols-3">
           {PLAN_ORDER.map((id) => {
@@ -84,13 +99,13 @@ export function PricingPage() {
                   {t.trial && t.trialPence ? (
                     <Button asChild>
                       <Link to="/account" search={{ plan: t.id, billing: "trial" }}>
-                        60 days: {gbpPence(t.trialPence)}
+                        Invited pilot · {gbpPence(t.trialPence)}
                       </Link>
                     </Button>
                   ) : null}
                   <Button variant={t.trial ? "secondary" : "default"} asChild>
-                    <Link to="/account" search={{ plan: t.id, billing: "subscription" }}>
-                      {t.contractMonths ? "Start 12-month contract" : "Subscribe"}
+                    <Link to="/contact" search={{ topic: t.trial ? "trial" : "group_pricing" }} hash="form">
+                      Discuss {t.name}
                     </Link>
                   </Button>
                 </div>
@@ -133,7 +148,6 @@ export function PricingPage() {
         </div>
 
         <p className="mx-auto mt-12 max-w-lg text-center text-sm text-muted">
-          Trial credit: the £1,500 comes off site setup if you stay, so converting is £3,000 remaining, then £399 a month.
           Manufacturer ingest on a site is quoted, not bundled.
         </p>
         <p className="mx-auto mt-4 max-w-lg text-center text-xs text-subtle">{LEGAL.vat}</p>

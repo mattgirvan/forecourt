@@ -183,8 +183,15 @@ export const setBuildStage = createServerFn({ method: "POST" })
     const priorStatus = (before?.status as string | null | undefined) ?? null;
     // A cancelled or refunded file keeps that status; going live does not revive billing.
     if (data.stage === "live" && !tenantEnded(priorStatus)) patch.status = "live";
-    const { error } = await sb.from("tenants").update(patch).eq("id", data.tenantId);
-    if (error) throw new Error(error.message);
+    if (!before || !priorStatus || (data.stage === "live" && tenantEnded(priorStatus))) {
+      throw new Error("Cannot confirm the current package. Refresh the file.");
+    }
+    const update = sb.from("tenants").update(patch).eq("id", data.tenantId)
+      .eq("status", priorStatus).is("archived_at", null);
+    if (data.stage === "live") update.is("cancelled_at", null);
+    const { data: saved, error } = await (previousStage === null
+      ? update.is("stage", null) : update.eq("stage", previousStage)).select("id").maybeSingle();
+    if (error || !saved) throw new Error("Stage change was not confirmed. Refresh the file before continuing.");
     const stageChanged = previousStage !== data.stage;
     // Monthly billing starts the day the desk goes live.
     let billingMessage: string | null = null;

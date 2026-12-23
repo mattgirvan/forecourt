@@ -23,6 +23,8 @@ import { OPEN_SESSION_MAX, expireOpenSessions, recentPendingCutoff } from "@/lib
 import {
   PLAN_CHECK_FAILED_MESSAGE,
   checkoutRefusal,
+  pilotCreditRefusal,
+  pilotIntake,
   trialAlreadyUsed,
   type GuardTenant,
   type StoredSubscription,
@@ -30,6 +32,7 @@ import {
 import { confirmPaymentFlow, supabasePaymentStore, type SupabaseLike } from "@/lib/server/payments";
 import { env } from "@/lib/env.server";
 import { actor, verifiedUser } from "@/lib/server/staff-actor";
+import { SITE } from "@/lib/site";
 import { SUPABASE_URL } from "@/lib/sb";
 
 function slugify(name: string) {
@@ -267,27 +270,34 @@ export const startCheckout = createServerFn({ method: "POST" })
     const siteCount = clampSiteCount(plan.id, data.siteCount ?? 1);
 
     const { sb, userId } = await uid(data.token);
-    const full = await sb
-      .from("tenants")
-      .select("id, email, name, plan, status, billing, stage, stripe_subscription_id")
-      .eq("id", data.tenantId)
+    const secret = stripeSecret();
+    if (!secret || !pilotIntake({
+      deployment: env("VERCEL_ENV"), secret, writer: !!sbAdmin(),
+      webhook: env("STRIPE_WEBHOOK_SECRET") ?? env("GROK_STRIPE_WEBHOOK_SECRET"),
+      invited: env("PILOT_TENANT_IDS"), tenantId: data.tenantId, plan: data.plan,
+      billing: data.billing, converting: data.convertFromTrial,
+    })) return { url: null, message: "The first Site pilots are by invitation. Contact hello@forecourt.me to arrange yours." };
+    const full = await sb.from("tenants")
+      .select("id, email, name, plan, status, billing, stage, stripe_subscription_id, trial_ends_at")
+      .eq("id", data.tenantId).eq("user_id", userId).is("archived_at", null).is("cancelled_at", null)
       .maybeSingle();
-    const owned = (full.error
-      ? (
-          await sb
-            .from("tenants")
-            .select("id, email, name, plan, status, billing, stage")
-            .eq("id", data.tenantId)
-            .maybeSingle()
-        ).data
-      : full.data) as (GuardTenant & { email?: string | null }) | null;
+    if (full.error) return { url: null, message: PLAN_CHECK_FAILED_MESSAGE };
+    const owned = full.data as (GuardTenant & { email?: string | null; trial_ends_at?: string | null }) | null;
     if (!owned) return { url: null, message: "No site on this account." };
+
+    if (data.convertFromTrial) {
+      if (!onPaidTrial(owned)) return { url: null, message: "The trial credit only applies to a site that is on the trial." };
+      const paid = await moneyWriter(sb).from("orders").select("id")
+        .eq("tenant_id", data.tenantId).eq("user_id", userId).eq("kind", "trial")
+        .eq("status", "paid").gt("amount_pence", 0).like("stripe_session_id", "cs\\_live\\_%").limit(1);
+      const blocked = pilotCreditRefusal(owned.trial_ends_at, !paid.error && !!paid.data?.length);
+      if (blocked) return { url: null, message: blocked };
+    }
 
     // Never sell the same desk twice (see checkout-guard.ts). This runs before
     // any order or Stripe session exists.
-    const secret = stripeSecret();
-    const Stripe = secret ? (await import("stripe")).default : null;
-    const stripe = Stripe && secret ? new Stripe(secret) : null;
+    const Stripe = (await import("stripe")).default;
+    const stripe = new Stripe(secret);
     let storedSubscription: StoredSubscription = null;
     if (owned.stripe_subscription_id && stripe) {
       try {
@@ -298,7 +308,8 @@ export const startCheckout = createServerFn({ method: "POST" })
         storedSubscription = code?.code === "resource_missing" || code?.statusCode === 404 ? "missing" : "unknown";
       }
     }
-    const { data: mine } = await sb.from("tenants").select("id, name, plan, status, billing, stage").eq("user_id", userId);
+    const { data: mine, error: mineError } = await sb.from("tenants").select("id, name, plan, status, billing, stage").eq("user_id", userId);
+    if (mineError) return { url: null, message: PLAN_CHECK_FAILED_MESSAGE };
     // One trial per site: a refunded or cancelled trial cannot buy another trial.
     let trialUsed = false;
     if (data.billing === "trial") {
@@ -322,7 +333,7 @@ export const startCheckout = createServerFn({ method: "POST" })
     // One open Checkout per site: expire older open sessions for this tenant
     // so two tabs can never both be paid.
     if (stripe) {
-      const { data: pending } = await sb
+      const { data: pending, error: pendingError } = await sb
         .from("orders")
         .select("stripe_session_id")
         .eq("tenant_id", data.tenantId)
@@ -330,7 +341,8 @@ export const startCheckout = createServerFn({ method: "POST" })
         .gte("created_at", recentPendingCutoff())
         .order("created_at", { ascending: false })
         .limit(OPEN_SESSION_MAX);
-      await expireOpenSessions(
+      if (pendingError) return { url: null, message: PLAN_CHECK_FAILED_MESSAGE };
+      const expired = await expireOpenSessions(
         {
           retrieve: (id) => stripe.checkout.sessions.retrieve(id),
           expire: (id) => stripe.checkout.sessions.expire(id),
@@ -338,13 +350,11 @@ export const startCheckout = createServerFn({ method: "POST" })
         },
         ((pending ?? []) as Array<{ stripe_session_id?: string | null }>).map((o) => o.stripe_session_id),
       );
+      if (expired.failed.length) return { url: null, message: "Could not close the previous checkout. Check with Forecourt before trying again." };
     }
     // One shared rule (catalog checkoutQuote) decides the charge, so the Pay
     // button on the account page always matches what Stripe takes. Monthly
     // billing starts at go live; a site already live starts it now.
-    if (data.convertFromTrial && !onPaidTrial(owned)) {
-      return { url: null, message: "The trial credit only applies to a site that is on the trial." };
-    }
     const quote = checkoutQuote({
       plan: data.plan,
       billing: data.billing,
@@ -373,15 +383,9 @@ export const startCheckout = createServerFn({ method: "POST" })
     if (error || !order) return { url: null, message: error?.message ?? "Could not save the order." };
     orderId = order.id as number;
 
-    const success = `${data.origin.replace(/\/$/, "")}/account?paid=1`;
-    const cancel = `${data.origin.replace(/\/$/, "")}/account?canceled=1`;
-    if (!secret || !stripe) {
-      return {
-        url: `/account?preview=1&order=${orderId}`,
-        message: "Checkout is wired. Live card charges need STRIPE_SECRET_KEY on Vercel.",
-      };
-    }
-
+    const returnOrigin = data.origin === "https://forecourt.me" ? data.origin : SITE.url;
+    const success = `${returnOrigin}/account?paid=1`;
+    const cancel = `${returnOrigin}/account?canceled=1`;
     const metadata = {
       user_id: userId,
       tenant_id: String(data.tenantId),
@@ -422,7 +426,7 @@ export const startCheckout = createServerFn({ method: "POST" })
                   unit_amount: setup,
                   product_data: {
                     name: productName,
-                    description: "One site, 60 days. Comes off the setup if you stay.",
+                    description: "One site. Confirm access to start your 60 days. Convert during the trial for setup credit.",
                   },
                 },
               },
@@ -503,11 +507,15 @@ export const startCheckout = createServerFn({ method: "POST" })
 
     // Recorded with the service role; confirmation also works without it,
     // because the session carries order_id in its metadata.
-    const { error: linkError } = await moneyWriter(sb)
-      .from("orders")
-      .update({ stripe_session_id: session.id })
-      .eq("id", orderId);
-    if (linkError) console.error("[payments] could not record the checkout session on order", orderId, linkError.message);
+    const { data: linked, error: linkError } = await moneyWriter(sb)
+      .from("orders").update({ stripe_session_id: session.id })
+      .eq("id", orderId).eq("status", "pending").eq("tenant_id", data.tenantId)
+      .select("id").maybeSingle();
+    if (linkError || !linked || !session.url) {
+      await stripe.checkout.sessions.expire(session.id).catch(() =>
+        console.error("[payments] check unlinked checkout for order", orderId));
+      return { url: null, message: "We could not confirm your checkout link. Contact Forecourt before retrying." };
+    }
     // Funnel: a Stripe Checkout page was created for this site. Never throws.
     await recordFunnelEvent({
       event: "checkout_started",
@@ -530,6 +538,7 @@ export const confirmPayment = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { sb, userId } = await uid(data.token);
     const secret = stripeSecret();
+    if (!secret || !data.sessionId) return { ok: false };
     const writer = moneyWriter(sb);
     const store = supabasePaymentStore(writer as unknown as SupabaseLike, (tenantId, actor) =>
       seedPaidOrder(writer, tenantId, actor),

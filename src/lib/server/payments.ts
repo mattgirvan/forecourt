@@ -50,7 +50,7 @@ export type TenantPaidPatch = {
   status: "trial" | "subscribed";
   plan: PlanId;
   billing: BillingKind;
-  trial_ends_at: string | null;
+  trial_ends_at?: string | null;
   stripe_subscription_id?: string;
   stripe_customer_id?: string;
 };
@@ -107,7 +107,7 @@ export interface PaymentStore {
 
 export type Logger = { error: (...a: unknown[]) => void; warn: (...a: unknown[]) => void };
 
-const TRIAL_DAYS = 60;
+
 
 function refId(ref: StripeRef): string | null {
   if (!ref) return null;
@@ -134,11 +134,18 @@ export function verifyPaidSession(
   if (session.status !== "complete") return { ok: false, reason: "session_not_complete" };
   if (session.payment_status !== "paid") return { ok: false, reason: "session_not_paid" };
   if (session.metadata?.order_id !== String(order.id)) return { ok: false, reason: "order_mismatch" };
+  if (session.metadata?.tenant_id != null && session.metadata.tenant_id !== String(order.tenant_id)) {
+    return { ok: false, reason: "tenant_mismatch" };
+  }
+  if (session.metadata?.user_id != null && session.metadata.user_id !== order.user_id) {
+    return { ok: false, reason: "user_mismatch" };
+  }
   if (order.stripe_session_id && order.stripe_session_id !== session.id) {
     return { ok: false, reason: "session_mismatch" };
   }
   if ((session.currency ?? "").toLowerCase() !== "gbp") return { ok: false, reason: "currency_mismatch" };
   if (session.amount_total !== order.amount_pence) return { ok: false, reason: "amount_mismatch" };
+  if (order.status !== "pending" && order.status !== "paid") return { ok: false, reason: "order_closed" };
   return { ok: true };
 }
 
@@ -146,8 +153,8 @@ export function verifyPaidSession(
 export function paidTenantPatch(
   order: OrderRow,
   session: Pick<CheckoutSessionLike, "subscription" | "customer"> | null,
-  current: { trial_ends_at: string | null } | null,
-  now: Date = new Date(),
+  _current: { trial_ends_at: string | null } | null,
+  _now?: Date,
 ): TenantPaidPatch {
   const billing = orderBilling(order);
   const plan = normalizePlan(order.plan);
@@ -155,10 +162,9 @@ export function paidTenantPatch(
     status: billing === "trial" ? "trial" : "subscribed",
     plan,
     billing,
-    trial_ends_at:
-      billing === "trial"
-        ? current?.trial_ends_at || new Date(now.getTime() + TRIAL_DAYS * 86_400_000).toISOString()
-        : null,
+    // Owner acceptance sets the pilot deadline. Even a late payment retry
+    // must never write an older value over that date.
+    ...(billing === "subscription" ? { trial_ends_at: null } : {}),
   };
   const sub = refId(session?.subscription);
   const customer = refId(session?.customer);
@@ -239,6 +245,7 @@ export async function applyPaidOrder(
   now: Date = new Date(),
 ): Promise<ApplyResult> {
   if (order.status === "paid") return { applied: "already_paid", flags: [] };
+  if (order.status !== "pending") throw new PaymentRefused("order_closed", "Order is no longer pending");
   const flags: StaffFlag[] = [];
   let applied: ApplyResult["applied"] = "order_only";
   const incoming = refId(session?.subscription);
@@ -422,6 +429,7 @@ export type WebhookEvent = {
 };
 
 export type WebhookDeps = {
+  liveOnly?: boolean;
   stripeSecret: string | undefined;
   webhookSecret: string | undefined;
   /** null when SUPABASE_SERVICE_ROLE_KEY is missing. */
@@ -441,7 +449,8 @@ export type WebhookDeps = {
   planChange?: (session: CheckoutSessionLike) => Promise<WebhookResult>;
   /** customer.subscription.updated: lands a booked plan change when its schedule fires. */
   planSchedule?: (subscriptionId: string) => Promise<WebhookResult>;
-  /** checkout.session.expired / async_payment_failed for a plan change: cancel the request. */
+  /** Standard orders never use the plan-change cancellation handler. */
+  orderClosed?: (session: CheckoutSessionLike, outcome: "expired" | "failed") => Promise<WebhookResult>;
   planChangeExpired?: (session: CheckoutSessionLike) => Promise<WebhookResult>;
 };
 
@@ -473,14 +482,27 @@ export async function handleStripeWebhook(
     return { status: 400, body: "bad signature" };
   }
 
+  // Verify the signed event before deciding whether it belongs on this database.
+  // A misrouted event must never trigger an order, an email or a subscription update.
+  const keyMode = /^(?:sk|rk)_(live|test)_/.exec(deps.stripeSecret)?.[1];
+  if ((deps.liveOnly && (event.livemode !== true || keyMode !== "live")) ||
+      (keyMode && event.livemode !== (keyMode === "live"))) {
+    log.error("[stripe-webhook] Stripe mode mismatch. Check deployment and endpoint configuration.");
+    return { status: 400, body: "Stripe mode mismatch" };
+  }
+
+  const closeEvent = event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed";
+  const checkout = event.data.object as unknown as CheckoutSessionLike;
+  const closePlan = closeEvent && checkout.metadata?.kind === "plan_change";
+  const closeOrder = closeEvent && !!checkout.metadata?.order_id &&
+    ["trial", "subscription", "convert"].includes(checkout.metadata?.kind ?? "");
   const handled =
     event.type === "checkout.session.completed" ||
     event.type === "checkout.session.async_payment_succeeded" ||
     event.type === "customer.subscription.deleted" ||
     (event.type === "customer.subscription.updated" && !!deps.planSchedule) ||
-    ((event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") &&
-      (event.data.object as { metadata?: Record<string, string> | null }).metadata?.kind === "plan_change" &&
-      !!deps.planChangeExpired) ||
+    (closePlan && !!deps.planChangeExpired) ||
+    closeOrder ||
     isInvoiceEvent(event.type);
   if (!handled) return { status: 200, body: "ignored" };
 
@@ -504,8 +526,10 @@ export async function handleStripeWebhook(
         event.data.object as unknown as InvoiceLike,
       );
     }
-    if ((event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed") && deps.planChangeExpired) {
-      return await deps.planChangeExpired(event.data.object as unknown as CheckoutSessionLike);
+    if (closePlan && deps.planChangeExpired) return await deps.planChangeExpired(checkout);
+    if (closeOrder) {
+      if (!deps.orderClosed) return { status: 500, body: "order closure not configured" };
+      return await deps.orderClosed(checkout, event.type === "checkout.session.expired" ? "expired" : "failed");
     }
     if (event.type === "customer.subscription.updated") {
       const id = (event.data.object as { id?: string }).id;
@@ -542,6 +566,10 @@ export async function handleStripeWebhook(
     const order = Number.isInteger(orderId) && orderId > 0 ? await store.loadOrder(orderId) : null;
     const check = verifyPaidSession(session, order);
     if (!check.ok) {
+      // A replay of the original session after a refund is already resolved.
+      if (check.reason === "order_closed" && order?.status === "refunded" && order.stripe_session_id === session.id) {
+        return { status: 200, body: "already refunded" };
+      }
       log.error("[stripe-webhook] paid session not applied:", check.reason, session.id, "order", orderId || "none");
       return { status: 422, body: `not applied: ${check.reason}` };
     }
@@ -753,11 +781,17 @@ export function supabasePaymentStore(
       const patch: Record<string, unknown> = { status: "paid" };
       if (fields.stripe_session_id) patch.stripe_session_id = fields.stripe_session_id;
       if (fields.stripe_subscription_id) patch.stripe_subscription_id = fields.stripe_subscription_id;
-      must(await sb.from("orders").update(patch).eq("id", id), "mark order paid");
+      const saved = must(await sb.from("orders").update(patch).eq("id", id).eq("status", "pending").select("id"), "mark order paid");
+      if (!Array.isArray(saved) || !saved.length) {
+        const latest = must(await sb.from("orders").select("status,stripe_session_id").eq("id", id).maybeSingle(), "check order receipt") as OrderRow | null;
+        if (latest?.status !== "paid" || (fields.stripe_session_id && fields.stripe_session_id !== latest.stripe_session_id)) {
+          throw new Error("Order changed during payment confirmation");
+        }
+      }
     },
     async cancelBySubscription(subscriptionId) {
       must(
-        await sb.from("tenants").update({ status: "cancelled" }).eq("stripe_subscription_id", subscriptionId),
+        await sb.from("tenants").update({ status: "cancelled" }).eq("stripe_subscription_id", subscriptionId).neq("status", "refunded"),
         "cancel tenant",
       );
     },
@@ -821,4 +855,28 @@ export function supabasePaymentStore(
     },
     seedPaid: seed,
   };
+}
+
+// One conditional write. A retry, stale session, or payment that won the race
+// cannot downgrade an order. A later verified payment can still take precedence.
+export async function closeUnpaidOrder(
+  sb: SupabaseLike,
+  session: CheckoutSessionLike,
+  outcome: "expired" | "failed",
+): Promise<WebhookResult> {
+  const id = Number(session.metadata?.order_id);
+  const tenant = Number(session.metadata?.tenant_id);
+  if (!Number.isSafeInteger(id) || id < 1 || !Number.isSafeInteger(tenant) || tenant < 1 ||
+      !session.id || session.payment_status !== "unpaid") {
+    return { status: 200, body: "ignored" };
+  }
+  const { data, error } = await sb.from("orders")
+    .update({ status: outcome })
+    .eq("id", id)
+    .eq("tenant_id", tenant)
+    .eq("stripe_session_id", session.id)
+    .eq("status", "pending")
+    .select("id");
+  if (error) throw new Error("Could not record Checkout outcome");
+  return { status: 200, body: Array.isArray(data) && data.length ? outcome : "unchanged" };
 }

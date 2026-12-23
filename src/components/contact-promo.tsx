@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { Button } from "@/components/ui/button";
-import { BookCallButton } from "@/components/journey/after-you-pay";
+import { BookDemoButton } from "@/components/demo-trial-cta";
 import { SITE } from "@/lib/site";
 
 /**
@@ -34,7 +34,7 @@ export function ContactPromo({
                   Talk to us <ArrowRight className="size-4" />
                 </Link>
               </Button>
-              <BookCallButton />
+              <BookDemoButton />
             </div>
             <p className="flex items-center gap-1 text-[13px] text-muted">
               <span>Or call</span>
