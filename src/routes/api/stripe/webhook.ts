@@ -2,7 +2,7 @@ import { dedupe, recordFunnelEvent } from "@/lib/server/funnel-events";
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { env } from "@/lib/env.server";
-import { SUPABASE_URL } from "@/lib/sb";
+import { SUPABASE_URL, usesForecourtDatabase } from "@/lib/control-plane";
 import { seedPaidOrder } from "@/lib/server/build";
 import { sendPaymentFailedEmail, sendStaffAlert, sendThankYouEmail } from "@/lib/server/journey-email";
 import {
@@ -38,6 +38,7 @@ export const Route = createFileRoute("/api/stripe/webhook")({
         const result = await handleStripeWebhook(
           {
             stripeSecret: secret,
+            liveOnly: usesForecourtDatabase || env("VERCEL_ENV") === "production",
             webhookSecret: env("STRIPE_WEBHOOK_SECRET") ?? env("GROK_STRIPE_WEBHOOK_SECRET"),
             store: sb
               ? supabasePaymentStore(sb as unknown as SupabaseLike, (tenantId, actor) =>
