@@ -638,15 +638,22 @@ export const runBillingAction = createServerFn({ method: "POST" })
       const priorStatus = (tenant.status as string | null) ?? null;
       // A cancelled or refunded file keeps that status and is never billed.
       const ended = tenantEnded(priorStatus);
-      const { error: up } = await admin
+      if (!loaded.data || ended || signedOff || !priorStatus) throw new Error("This file cannot be signed off. Refresh the file.");
+      const signOff = admin
         .from("tenants")
         .update({
           signed_off_at: new Date().toISOString(),
-          ...(ended ? {} : { status: "live" }),
+          status: "live",
           stage: "live",
         })
-        .eq("id", data.tenantId);
-      if (up && !ended) await admin.from("tenants").update({ status: "live" }).eq("id", data.tenantId);
+        .eq("id", data.tenantId)
+        .eq("status", priorStatus)
+        .is("cancelled_at", null)
+        .is("signed_off_at", null)
+        .is("archived_at", null);
+      const { data: saved, error: up } = await (loaded.data.stage == null
+        ? signOff.is("stage", null) : signOff.eq("stage", loaded.data.stage)).select("id").maybeSingle();
+      if (up || !saved) throw new Error("Sign-off was not confirmed. Refresh the file before continuing.");
       await trail(`Signed off live by ${email}. Setup is not refundable.`);
       // Monthly billing starts at go live; a no-op if it is already running.
       const { message: billingMessage } = await startMonthlyForTenant(admin, data.tenantId, email, { priorStatus });

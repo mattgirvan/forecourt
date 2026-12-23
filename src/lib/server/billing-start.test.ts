@@ -82,7 +82,7 @@ test("already running, no subscription, no Stripe or a Stripe error never throw 
   const broken = fakeSubs("trialing", { fail: true });
   const r = await startMonthlyAtGoLive({ subscriptions: broken.subs, log }, "sub_1");
   assert.equal(r.started, false);
-  assert.match(monthlyStartMessage(r), /by hand/);
+  assert.match(monthlyStartMessage(r), /before retrying/);
   const cancelled = fakeSubs("canceled");
   assert.equal((await startMonthlyAtGoLive({ subscriptions: cancelled.subs, log }, "sub_1")).started, false);
 });
@@ -239,4 +239,66 @@ test("no 'You're live' email when going live skipped the £399 because the file 
   const declined = await startMonthlyAtGoLive({ subscriptions: fakeSubs("trialing", { afterStatus: "past_due" }).subs, log }, "sub_1");
   assert.equal(progressEmailHold({ stage: "live", priorStatus: "subscribed", start: declined }), null);
   assert.equal(progressEmailHold({ stage: "preview", priorStatus: "subscribed" }), null);
+});
+
+import { reviewBilling } from "./billing-review.ts";
+
+test("a Stripe update still waiting or paused cannot announce a monthly start", async () => {
+  for (const afterStatus of ["trialing", "paused", "canceled"]) {
+    const f = fakeSubs("trialing", { afterStatus });
+    const result = await startMonthlyAtGoLive({ subscriptions: f.subs, log }, "sub_1");
+    assert.equal(result.started, false);
+    assert.match(monthlyStartMessage(result), /unconfirmed/);
+  }
+});
+
+const file = { id: 8, stage: "live", status: "live", billing: "subscription", stripe_subscription_id: "sub_private", archived_at: null, cancelled_at: null };
+const reader = {
+  subscription: async (id: string) => ({ id, status: "trialing", metadata: { tenant_id: "8" } }),
+  checkout: async (id: string) => ({
+    status: id === "paid" ? "complete" : "expired",
+    payment_status: id === "paid" ? "paid" : "unpaid",
+    metadata: { tenant_id: id === "other" ? "7" : "8", order_id: "11", change_id: "12" },
+  }),
+};
+
+test("review catches live waiting plans, missed payments and intentional Office expiry without exposing refs", async () => {
+  const notes = await reviewBilling(file, [
+    { kind: "Order", id: 11, session: "paid" },
+    { kind: "Plan change", id: 12, session: "cs_private", office: true },
+    { kind: "Order", id: 11, session: "expired" },
+    { kind: "Order", id: 11, session: "other" },
+  ], reader);
+  assert.match(notes[0], /still waiting/);
+  assert.match(notes[1], /Do not charge again/);
+  assert.match(notes[2], /stays pending/);
+  assert.match(notes[3], /expired unpaid/);
+  assert.match(notes[4], /do not match/);
+  assert.doesNotMatch(notes.join(" "), /private/);
+});
+
+test("review distinguishes missing subscription, failed reads, cancellation and overdue invoice", async () => {
+  const fail = async () => { throw new Error("secret"); };
+  const notes = await reviewBilling(file, [{ kind: "Order", id: 11, session: "x" }], { subscription: fail, checkout: fail });
+  assert.ok(notes.every(note => note.includes("lookup failed") && !note.includes("secret")));
+  assert.match((await reviewBilling({ ...file, stripe_subscription_id: null }, [], reader))[0], /no linked/);
+  assert.match((await reviewBilling({ ...file, status: "refunded" }, [], reader))[0], /continued billing/);
+  for (const [status, pattern] of [["past_due", /latest invoice/], ["active", /separately/], ["canceled", /ended/]] as const) {
+    const [note] = await reviewBilling(file, [], { ...reader, subscription: async id => ({ ...await reader.subscription(id), status }) });
+    assert.match(note, pattern);
+  }
+});
+
+test("only a matching waiting subscription can reach the quantity check, and a failed check blocks the update", async () => {
+  for (const [status, tenant, expected] of [["active", "8", 0], ["trialing", "7", 0], ["trialing", "8", 1]] as const) {
+    const f = fakeSubs(status, { extra: { metadata: { tenant_id: tenant } } });
+    let count = 0;
+    const result = await startMonthlyAtGoLive({ subscriptions: f.subs, log }, "sub_1", {
+      tenantId: 8,
+      beforeStart: async () => { count++; throw new Error("stale package"); },
+    });
+    assert.equal(result.started, false);
+    assert.equal(count, expected);
+    assert.deepEqual(f.calls, [["retrieve", "sub_1"]]);
+  }
 });

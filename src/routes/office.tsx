@@ -1,3 +1,4 @@
+import { BillingReview } from "@/components/office/billing-review";
 import { SkeletonCards } from "@/components/ui/skeleton";
 import { askConfirm } from "@/components/ui/confirm-sheet";
 import { PlanChangePanel } from "@/components/account/plan-change";
@@ -851,6 +852,7 @@ function TenantFile({
           </Section>
           {owner && (
             <Section title="Package" rail="slate">
+              <BillingReview key={tenantId} token={token} tenantId={tenantId} />
               <p className="text-sm text-muted">
                 {file.signed_off_at
                   ? "Signed off live. Setup is not refundable from here."
