@@ -5,6 +5,7 @@
  * while createFileRoute server.handlers (same path as Stripe webhook) see real env.
  * Desk scaffold and the staff Token chip must share THIS path.
  */
+import { requireBuildPayment } from "./build-eligibility";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   buildBriefMarkdown,
@@ -74,11 +75,19 @@ export async function executeSendToBuild(
   const { data: t, error } = await sb
     .from("tenants")
     .select(
-      "id, slug, name, legal, phone, email, domain, sites, features, ingest, plan, billing, staff_json, principal_name, group_name, pack_json, stage",
+      "id, user_id, status, archived_at, cancelled_at, slug, name, legal, phone, email, domain, sites, features, ingest, plan, billing, staff_json, principal_name, group_name, pack_json, stage",
     )
     .eq("id", tenantId)
     .maybeSingle();
   if (error || !t) throw new Error("No order.");
+
+  const { data: paidOrders, error: orderError } = await sb
+    .from("orders")
+    .select("tenant_id, user_id, status, amount_pence, stripe_session_id")
+    .eq("tenant_id", tenantId)
+    .eq("status", "paid");
+  if (orderError) throw new Error("Build paused. Could not verify payment. Try again.");
+  requireBuildPayment(t, paidOrders ?? []);
 
   const pack = packFromTenant(t);
   const plan = normalizePlan(t.plan);

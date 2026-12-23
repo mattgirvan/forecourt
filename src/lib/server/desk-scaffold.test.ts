@@ -39,6 +39,9 @@ describe("nextHumanSteps", () => {
     const steps = nextHumanSteps("harbour-park", "portal.harbourpark.example");
     assert.equal(steps.length, 4);
     assert.match(steps[0]!, /forecourt-harbour-park/);
+    assert.match(steps[1]!, /PROVISION.md/);
+    assert.match(steps[1]!, /0010_photo_status.sql.*0011_body_fuel.sql/);
+    assert.match(steps[3]!, /survive a reload/);
     assert.match(steps[2]!, /mattgirvan\/desk-harbour-park/);
     assert.match(steps[3]!, /portal\.harbourpark\.example/);
   });
@@ -121,5 +124,30 @@ describe("token helpers", () => {
     const missing = await resolveGhTemplateToken();
     assert.equal(missing.source, "none");
     assert.equal(missing.token, undefined);
+  });
+});
+
+import { requireBuildPayment } from "./build-eligibility.ts";
+
+describe("build eligibility", () => {
+  const tenant = { id: 1, user_id: "owner", status: "trial", archived_at: null, cancelled_at: null };
+  const payment = { tenant_id: 1, user_id: "owner", status: "paid", amount_pence: 150000, stripe_session_id: "cs_live_fixture" };
+  it("permits paid live orders for active tenants", () => {
+    for (const status of ["trial", "subscribed", "live"]) {
+      assert.doesNotThrow(() => requireBuildPayment({ ...tenant, status }, [payment]));
+    }
+  });
+  it("blocks absent, pending, preview, test, zero and unrelated payments", () => {
+    assert.throws(() => requireBuildPayment(tenant, []));
+    for (const patch of [{ status: "pending" }, { stripe_session_id: null }, { stripe_session_id: "cs_test_fixture" },
+      { amount_pence: 0 }, { user_id: "other" }, { tenant_id: 2 }]) {
+      assert.throws(() => requireBuildPayment(tenant, [{ ...payment, ...patch }]));
+    }
+  });
+  it("does not reopen a closed or inactive dealership from an old payment", () => {
+    for (const patch of [{ status: "refunded" }, { status: "cancelled" }, { status: "briefing" },
+      { archived_at: "yesterday" }, { cancelled_at: "yesterday" }]) {
+      assert.throws(() => requireBuildPayment({ ...tenant, ...patch }, [payment]));
+    }
   });
 });

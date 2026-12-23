@@ -2,6 +2,7 @@
  * Phase 1 desk scaffold: create desk-<slug> from mattgirvan/forecourt-desk
  * and write the locked tenant.json. No Supabase / Vercel yet.
  */
+import { deskInstallStep, deskPreviewCheck } from "../desk-install.ts";
 import { createRequire } from "node:module";
 import nodeProcess from "node:process";
 import { tenantJson, type TenantPack } from "@/lib/build";
@@ -398,8 +399,8 @@ export function nextHumanSteps(slug: string, domain: string): string[] {
   const repo = deskRepoName(slug);
   return [
     `Create a new Supabase project named forecourt-${slug} (never reuse Aberdeen).`,
-    `Paste desk migrations 0001 to 0009 in order, enable pg_net, run the desk link steps in supabase/desk-link-setup.sql, then insert staff_users from tenant.json. Do not run the sites backfill on a new desk.`,
+    deskInstallStep,
     `Link Vercel to ${DESK_OWNER}/${repo}, set Supabase env, deploy.`,
-    `Point custom domain ${domain || "desk.…"} and paste the preview URL back on this order.`,
+    `Point custom domain ${domain || "desk.…"} and paste the preview URL back on this order. ${deskPreviewCheck}`,
   ];
 }
