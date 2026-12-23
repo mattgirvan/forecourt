@@ -26,7 +26,7 @@ function TrustPage() {
         <Reveal>
           <p className="text-[13px] font-medium text-muted">Trust</p>
           <h1 className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
-            Your rooftop. Your database.
+            How we look after dealership data
           </h1>
           <p className="mt-4 max-w-xl text-base text-muted">
             Who can access your dealership’s information?
@@ -37,7 +37,7 @@ function TrustPage() {
         </Reveal>
 
         <div className="mt-12 space-y-4">
-          <Section title="One rooftop, one database">
+          <Section title="Where we store your records">
             <p>
               Your live desk and stock sit in their own Supabase project. We do not share any dealer&apos;s
               database with you or anyone else.
@@ -56,8 +56,8 @@ function TrustPage() {
 
           <Section title="Staff only see what their role allows">
             <p>
-              Roles are few on purpose. A showroom host is not an Administrator role. The Forecourt team
-              uses a separate staff door, not a role inside your desk.{" "}
+              Your administrator can choose the right access for each member of staff. Our support team
+              signs in through a separate system.{" "}
               <Link to="/pricing" className="underline-offset-4 hover:underline">
                 See who sees what on Pricing
               </Link>
