@@ -18,7 +18,7 @@ import {
 } from "./plan-change-ticket.ts";
 
 const base: TicketChange = { id: 7, tenant_id: 4, from_plan: "site", to_plan: "group", status: "pending_payment", direction: "up", setup_diff_pence: 400000, new_monthly_pence: 49800, support_item_id: null, requested_by: "owner@example.test" };
-const ATLAS = "Nothing to do yet. The customer pays £4,000 (inc. VAT) from the email or their account, then this moves on by itself. It closes if the request is cancelled or expires.";
+const ATLAS = "Nothing to do yet. The customer pays £4,000 from the email or their account, then this moves on by itself. It closes if the request is cancelled or expires.";
 
 /** A tiny support_items table with the same guarded updates as the store (status submitted, needs_reply false). */
 function world() {
@@ -106,7 +106,7 @@ test("paid (webhook or Mark as paid) turns it into the normal ticket, keyed on p
   const it = w.items.get(100)!;
   assert.equal(it.title, ticketTitle(paid));
   assert.equal(it.needs_reply, true);
-  assert.match(String(it.details), /Setup difference of £4,000 paid \(inc\. VAT\)\./);
+  assert.match(String(it.details), /Setup difference of £4,000 paid\./);
   // Staff reply and work on it; a webhook retry must not undo that.
   it.needs_reply = false;
   it.status = "in_progress";

@@ -127,7 +127,7 @@ export const EMAILS: EmailDoc[] = [
     hero: OVERVIEW,
     blocks: [
       { t: "p", text: "Hello," },
-      { t: "p", text: "Car people like to know the number. So here it is. All prices include VAT." },
+      { t: "p", text: "Car people like to know the number. So here it is. Forecourt is not VAT registered. No VAT is charged." },
       {
         t: "plans",
         items: [

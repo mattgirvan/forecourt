@@ -118,11 +118,11 @@ export function RequestCard({ tracker }: { tracker: Tracker }) {
       : "At the end of your billing period";
   const rows: [string, string][] = [
     ["Move", `${PLANS[tracker.from].name} to ${PLANS[tracker.to].name}`],
-    ["Setup difference", tracker.setupDiffPence ? `${gbp(tracker.setupDiffPence)} inc. VAT, one-off` : "None"],
+    ["Setup difference", tracker.setupDiffPence ? `${gbp(tracker.setupDiffPence)}, one-off` : "None"],
   ];
   // Drops and equal swaps: the plan switches when the team applies it, only the price waits.
   if (!tracker.rise) rows.push(["Plan switches", tracker.goLiveAt ? ukDay(tracker.goLiveAt) : "When the team applies your change"]);
-  if (tracker.newMonthlyPence != null) rows.push(["New price", `${gbp(tracker.newMonthlyPence)} a month inc. VAT`]);
+  if (tracker.newMonthlyPence != null) rows.push(["New price", `${gbp(tracker.newMonthlyPence)} a month`]);
   rows.push(["Price starts", starts], ["Status", requestStatusLabel(tracker)]);
   return (
     <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-lg border border-line bg-elevated px-3 py-3 text-sm" aria-label="Your request">

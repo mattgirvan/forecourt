@@ -29,7 +29,7 @@ function BesideCrmPage() {
         { title: "Customer live order track and customer to-do list" },
         { title: "Staff to-dos, hosts and progressors, daily digests" },
       ]}
-      ctaLabel="Book a call"
+      ctaLabel="Book a 15-minute demo"
       links={[
         { to: "/how", label: "How it works" },
         { to: "/pricing", label: "Pricing" },

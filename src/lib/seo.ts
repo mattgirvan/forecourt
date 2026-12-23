@@ -86,7 +86,7 @@ export function homeJsonLd() {
             url: pricingUrl,
             availability: "https://schema.org/InStock",
             eligibleRegion: uk,
-            description: `60-day trial for one dealership (${gbpPence(PLANS.site.trialPence ?? 0)}, credited against ${gbpPence(PLANS.site.setupPence)} setup; then ${gbpPence(PLANS.site.monthPence)} a month, including VAT).`,
+            description: `60-day trial for one dealership (${gbpPence(PLANS.site.trialPence ?? 0)}, credited against ${gbpPence(PLANS.site.setupPence)} setup; then ${gbpPence(PLANS.site.monthPence)} a month).`,
           },
           {
             "@type": "Offer",
@@ -96,7 +96,7 @@ export function homeJsonLd() {
             url: pricingUrl,
             availability: "https://schema.org/InStock",
             eligibleRegion: uk,
-            description: `${gbpPence(PLANS.site.setupPence)} setup, then ${gbpPence(PLANS.site.monthPence)} a month from go live, month to month, including VAT.`,
+            description: `${gbpPence(PLANS.site.setupPence)} setup, then ${gbpPence(PLANS.site.monthPence)} a month from go live, month to month.`,
           },
           {
             "@type": "Offer",
@@ -106,7 +106,7 @@ export function homeJsonLd() {
             url: pricingUrl,
             availability: "https://schema.org/InStock",
             eligibleRegion: uk,
-            description: `${gbpPence(PLANS.franchise.setupPence)} setup, then ${gbpPence(PLANS.franchise.monthPence)} a month for up to 5 sites on a 12-month contract, including VAT.`,
+            description: `${gbpPence(PLANS.franchise.setupPence)} setup, then ${gbpPence(PLANS.franchise.monthPence)} a month for up to 5 sites on a 12-month contract.`,
           },
           {
             "@type": "Offer",
@@ -116,7 +116,7 @@ export function homeJsonLd() {
             url: pricingUrl,
             availability: "https://schema.org/InStock",
             eligibleRegion: uk,
-            description: `${gbpPence(PLANS.group.setupPence)} setup, then ${gbpPence(PLANS.group.monthPence)} per site a month on a 12-month contract, including VAT.`,
+            description: `${gbpPence(PLANS.group.setupPence)} setup, then ${gbpPence(PLANS.group.monthPence)} per site a month on a 12-month contract.`,
           },
         ],
       },

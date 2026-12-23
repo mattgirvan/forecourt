@@ -5,7 +5,7 @@ import { PLANS, gbpPence } from "@/lib/catalog";
 
 /**
  * Public booking page for the 15 minute demo, Cal.com event type 8290810,
- * "Forecourt: 15 minute look". forecourt.me/book redirects here too (vercel.json).
+ * "Forecourt: 15 minute look". Keep /book reserved for post-purchase kickoff.
  */
 export const DEMO_BOOKING_URL = "https://cal.com/matthew-girvan-i3mfm7/forecourt-15-minute-look";
 
