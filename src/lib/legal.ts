@@ -10,7 +10,7 @@ export const LEGAL = {
   email: SITE.email,
   url: SITE.url,
   vat:
-    "Prices are in pounds sterling. All prices include VAT.",
+    "Prices are in pounds sterling. Forecourt is not VAT registered. No VAT is charged.",
 } as const;
 
 export const LEGAL_LINKS = [

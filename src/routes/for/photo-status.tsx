@@ -32,7 +32,7 @@ function PhotoStatusPage() {
           line: "Your stock book stays where it is. Photo progress sits on the desk next to it.",
         },
       ]}
-      ctaLabel="Book a call"
+      ctaLabel="Book a 15-minute demo"
       links={[
         { to: "/for/beside-crm", label: "Beside your CRM" },
         { to: "/pricing", label: "Pricing" },

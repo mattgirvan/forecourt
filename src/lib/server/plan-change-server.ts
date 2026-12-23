@@ -575,7 +575,7 @@ export const markPlanChangePaid = createServerFn({ method: "POST" })
           if (!customer) return null;
           const key = `plan-change-offline:${c.id}`;
           const inv = await stripe.invoices.create({ customer, collection_method: "send_invoice", days_until_due: 0, auto_advance: false, metadata: { kind: "plan_change", change_id: String(c.id), paid: "offline" } }, { idempotencyKey: `${key}:invoice` });
-          await stripe.invoiceItems.create({ customer, invoice: inv.id, amount: c.setup_diff_pence, currency: "gbp", description: "Forecourt setup difference, inc. VAT, paid by bank transfer" }, { idempotencyKey: `${key}:item` });
+          await stripe.invoiceItems.create({ customer, invoice: inv.id, amount: c.setup_diff_pence, currency: "gbp", description: "Forecourt setup difference, paid by bank transfer" }, { idempotencyKey: `${key}:item` });
           await stripe.invoices.finalizeInvoice(inv.id as string, {}, { idempotencyKey: `${key}:finalise` });
           await stripe.invoices.pay(inv.id as string, { paid_out_of_band: true }, { idempotencyKey: `${key}:pay` });
           await admin.from("plan_changes").update({ invoice_id: inv.id }).eq("id", c.id);

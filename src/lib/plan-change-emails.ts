@@ -2,7 +2,7 @@
  * Plan change emails (PR 5): words and dedupe keys only, no I/O. Sent through the
  * journey engine (sendAccountEventEmail), deduped in email_log per request and stage.
  * hello@forecourt.me gets a copy of the request and payment emails only.
- * Copy rules: UK dates, prices inc. VAT, no dashes.
+ * Copy rules: UK dates, final prices, no dashes.
  */
 import { PLANS, type PlanId } from "./catalog.ts";
 import { ukDate, type AccountEvent } from "./account-events.ts";
@@ -27,7 +27,7 @@ export type PlanChangeEmailInput = {
   stage: PlanChangeEmailStage;
   /** Setup difference in pence (paid, refunded or owed). */
   setupPence?: number;
-  /** New monthly price in pence, inc. VAT. */
+  /** New monthly price in pence. */
   newMonthlyPence?: number;
   /** A drop or equal swap: the price moves at period end. */
   atPeriodEnd?: boolean;
@@ -42,9 +42,9 @@ export type PlanChangeEmailInput = {
 export function planChangeEmail(d: PlanChangeEmailInput): PlanChangeEmail {
   const from = PLANS[d.from].name;
   const to = PLANS[d.to].name;
-  const monthly = d.newMonthlyPence ? `${gbp(d.newMonthlyPence)} a month (inc. VAT)` : null;
+  const monthly = d.newMonthlyPence ? `${gbp(d.newMonthlyPence)} a month` : null;
   const endDay = d.periodEnd ? `, on ${ukDate(d.periodEnd)}` : "";
-  const setup = d.setupPence ? `${gbp(d.setupPence)} (inc. VAT)` : null;
+  const setup = d.setupPence ? `${gbp(d.setupPence)}` : null;
   const track = "You can follow each step under Plan in your account.";
   let title: string;
   let lines: string[];

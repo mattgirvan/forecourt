@@ -51,9 +51,9 @@ export function ticketTitle(c: Pick<TicketChange, "from_plan" | "to_plan">): str
 
 export function ticketDetails(c: TicketChange): string {
   const lines = [`Move from ${name(c.from_plan)} to ${name(c.to_plan)}.`];
-  if (c.status === "paid") lines.push(`Setup difference of ${gbp(c.setup_diff_pence)} paid (inc. VAT).`);
+  if (c.status === "paid") lines.push(`Setup difference of ${gbp(c.setup_diff_pence)} paid.`);
   else lines.push("No setup difference to pay.");
-  lines.push(`New monthly price ${gbp(c.new_monthly_pence)} (inc. VAT).`);
+  lines.push(`New monthly price ${gbp(c.new_monthly_pence)}.`);
   if (c.effective_at) lines.push(`Price changes at period end, ${day(c.effective_at)}.`);
   else lines.push("New price starts on the go live day.");
   lines.push("Apply when the change is set up, or Reject.");
@@ -86,11 +86,11 @@ export function isWaitingSystemMessage(i: { change_type?: string | null; status:
 }
 
 export function waitingTicketDetails(c: Pick<TicketChange, "setup_diff_pence">): string {
-  return `Nothing to do yet. The customer pays ${gbp(c.setup_diff_pence)} (inc. VAT) from the email or their account, then this moves on by itself. It closes if the request is cancelled or expires.`;
+  return `Nothing to do yet. The customer pays ${gbp(c.setup_diff_pence)} from the email or their account, then this moves on by itself. It closes if the request is cancelled or expires.`;
 }
 
 export function notPaidDetails(c: TicketChange, reason: "cancelled" | "expired"): string {
-  return `Closed: the setup difference of ${gbp(c.setup_diff_pence)} (inc. VAT) was not paid and the request ${reason === "expired" ? "expired" : "was cancelled"}. The plan is unchanged. Nothing to do.`;
+  return `Closed: the setup difference of ${gbp(c.setup_diff_pence)} was not paid and the request ${reason === "expired" ? "expired" : "was cancelled"}. The plan is unchanged. Nothing to do.`;
 }
 
 /** A plan change ticket whose request still waits on the customer. waiting_on_customer comes from plan_changes.status. */
@@ -214,13 +214,13 @@ export function manualPriceInstruction(c: TicketChange, opts: { goLiveAt: string
   const monthly = gbp(move.newMonthlyPence);
   if (move.monthlyStarts === "period_end") {
     const when = c.effective_at ?? opts.periodEnd;
-    return `Plan sync is off. In Stripe, change the price to ${monthly} a month (inc. VAT) from the next billing period${when ? `, ${day(when)}` : ""}. No refund for the part month.`;
+    return `Plan sync is off. In Stripe, change the price to ${monthly} a month from the next billing period${when ? `, ${day(when)}` : ""}. No refund for the part month.`;
   }
   const part =
     opts.periodStart && opts.periodEnd
       ? partMonthPence(move, Date.parse(opts.goLiveAt), Date.parse(opts.periodStart), Date.parse(opts.periodEnd))
       : null;
-  return `Plan sync is off. In Stripe, change the price to ${monthly} a month (inc. VAT) from today, ${day(opts.goLiveAt)}, and add the part month${part != null ? ` of ${gbp(part)}` : ""} to the next bill.`;
+  return `Plan sync is off. In Stripe, change the price to ${monthly} a month from today, ${day(opts.goLiveAt)}, and add the part month${part != null ? ` of ${gbp(part)}` : ""} to the next bill.`;
 }
 
 export async function applyTicket(deps: ApplyDeps, c: TicketChange): Promise<ApplyResult> {

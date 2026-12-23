@@ -108,8 +108,8 @@ export function quoteLines(q: PlanChangeQuote): string[] {
   if (q.direction === "same") return [`You are already on ${name(q.to)}.`];
   if (q.direction === "upgrade") {
     return [
-      `Setup difference, paid when you send your request: ${gbp(q.setupDiffPence)} (inc. VAT)`,
-      `Your new price of ${gbp(q.newMonthlyPence)} a month (inc. VAT) starts from the day your change goes live. The part month is added to your next bill.`,
+      `Setup difference, paid when you send your request: ${gbp(q.setupDiffPence)}`,
+      `Your new price of ${gbp(q.newMonthlyPence)} a month starts from the day your change goes live. The part month is added to your next bill.`,
     ];
   }
   const when =
@@ -254,7 +254,7 @@ export function monthlyMoveLine(q: PlanChangeQuote): string {
 export function officePaymentLinkMessage(q: Pick<PlanChangeQuote, "to" | "setupDiffPence">, emailed: boolean): string {
   const amount = gbp(q.setupDiffPence);
   return emailed
-    ? `We emailed the account admin a link to pay the ${amount} setup difference (inc. VAT) for the move to ${PLAN_NAME[q.to]}, with a copy to hello@. The request shows as Awaiting customer payment until they pay, or an owner marks it as paid.`
+    ? `We emailed the account admin a link to pay the ${amount} setup difference for the move to ${PLAN_NAME[q.to]}, with a copy to hello@. The request shows as Awaiting customer payment until they pay, or an owner marks it as paid.`
     : `Request saved as Awaiting customer payment for the move to ${PLAN_NAME[q.to]}. The email did not go, so ask the admin to open their account and press Pay, or resend from the file.`;
 }
 

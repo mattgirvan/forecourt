@@ -123,7 +123,7 @@ test("payment link email: Forecourt subject, neutral buttons, hello@ copy, link 
   assert.equal(e.dedupe, "plan-change:7:payment_link");
   const all = [e.title, ...e.lines].join(" ");
   assert.doesNotMatch(all, /[\u2013\u2014]|·|Seats?\b/);
-  assert.match(all, /£1,500 \(inc\. VAT\)/);
+  assert.match(all, /£1,500/);
   const mail = accountEventEmail({ firstName: "Sam", dealer: "Harbourline Cars", title: e.title, lines: e.lines, accountUrl: "https://forecourt.me/account", link: e.link });
   assert.match(mail.subject, /^Forecourt: /);
   assert.doesNotMatch(mail.html, /#D9A24B|#d9a24b/, "no amber button");
@@ -171,7 +171,7 @@ test("Atlas: Mark as paid confirm is the neutral primary, payment link email say
   const { planChangeEmail } = await import("../plan-change-emails.ts");
   const e = planChangeEmail({ changeId: 1, from: "site", to: "group", stage: "payment_link", setupPence: 150000, newMonthlyPence: 49800, payUrl: "https://example.test/pay" } as never);
   const text = e.lines.join(" ");
-  assert.match(text, /To get it started, pay the setup difference of £1,500 \(inc\. VAT\)\./);
+  assert.match(text, /To get it started, pay the setup difference of £1,500\./);
   assert.doesNotMatch(text, /send it ahead/);
 });
 

@@ -65,18 +65,18 @@ test("Part month runs from go live to period end, rises only", () => {
   assert.equal(partMonthPence(planMove({ from: "franchise", to: "group", live: 2 }), START, START, END), 0);
 });
 
-test("Copy: inc. VAT, go live wording, no dashes, no glass", () => {
+test("Copy: final prices, go live wording, no dashes, no glass", () => {
   const all = [
     ...moveLines(planMove({ from: "site", to: "franchise", live: 1 })),
     ...moveLines(planMove({ from: "group", to: "franchise", live: 2 })),
     ...moveLines(planMove({ from: "franchise", to: "group", live: 2 }), "1 Dec 2026"),
     ...moveLines(planMove({ from: "group", to: "group", live: 2 })),
   ];
-  assert.ok(all.some((l) => /^New monthly price: £[\d,]+ inc\. VAT, from the day your change goes live\.$/.test(l)));
-  assert.ok(all.some((l) => /^New monthly price: £[\d,]+ inc\. VAT \(was £[\d,]+\), from 1 Dec 2026\.$/.test(l)));
+  assert.ok(all.some((l) => /^New monthly price: £[\d,]+, from the day your change goes live\.$/.test(l)));
+  assert.ok(all.some((l) => /^New monthly price: £[\d,]+ \(was £[\d,]+\), from 1 Dec 2026\.$/.test(l)));
   assert.ok(all.some((l) => l === "There is no refund for setup or part months."));
   assert.ok(!all.some((l) => l.startsWith("New monthly:")));
-  assert.ok(all.some((l) => l.includes("£2,000 inc. VAT")));
+  assert.ok(all.some((l) => l.includes("£2,000")));
   assert.ok(all.some((l) => l === "Nothing to pay now."));
   for (const l of all) {
     assert.ok(!/[-\u2010-\u2015]/.test(l), l);

@@ -186,7 +186,7 @@ export function stepsFor(row: Pick<MigrationRow, "direction" | "setup_diff_pence
   if (dir !== "up" && dir !== "down" && dir !== "equal") return SCENARIOS[scenario];
   const rise = dir === "up";
   const setup = Math.max(0, row.setup_diff_pence ?? 0);
-  const price = row.new_monthly_pence != null ? `${money(row.new_monthly_pence)} a month (inc. VAT)` : "";
+  const price = row.new_monthly_pence != null ? `${money(row.new_monthly_pence)} a month` : "";
   const name = PLANS[to].name;
   const out: MigrationStep[] = [
     row.started_from === "office"
@@ -194,7 +194,7 @@ export function stepsFor(row: Pick<MigrationRow, "direction" | "setup_diff_pence
       : { stage: "requested", title: "Change requested", line: setup > 0 ? `You asked to move to ${name}.` : `You asked to move to ${name}. No payment is needed.`, by: "customer", email: true },
   ];
   if (setup > 0)
-    out.push({ stage: "paid", title: "Setup difference paid", line: `The one-off setup difference of ${money(setup)} (inc. VAT) has gone through. Stripe sends your receipt.`, todo: `Pay the one-off setup difference of ${money(setup)} (inc. VAT). Stripe sends your receipt.`, by: "stripe", email: true });
+    out.push({ stage: "paid", title: "Setup difference paid", line: `The one-off setup difference of ${money(setup)} has gone through. Stripe sends your receipt.`, todo: `Pay the one-off setup difference of ${money(setup)}. Stripe sends your receipt.`, by: "stripe", email: true });
   out.push(
     rise
       ? { stage: "switched", title: `${name} goes live`, line: `From the day your change goes live, your new price${price ? ` of ${price}` : ""} starts. The part month is added to your next bill.`, by: "forecourt", email: false }

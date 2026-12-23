@@ -46,10 +46,10 @@ test("a ticket that loses the link race is removed", async () => {
   assert.deepEqual(log, ["remove:56"]);
 });
 
-test("ticket copy is plain, inc. VAT, no dashes", () => {
+test("ticket copy is plain, no VAT claims, no dashes", () => {
   assert.equal(ticketTitle(change()), "Plan change: Franchise to Group");
   const d = ticketDetails(change());
-  assert.match(d, /£2,000 paid \(inc\. VAT\)/);
+  assert.match(d, /£2,000 paid/);
   noDash(d);
 });
 
@@ -85,7 +85,7 @@ test("apply with sync off: Stripe untouched, staff told to set the price by hand
   const { deps, log } = applyDeps({ syncOn: false, stripeApply: async () => assert.fail("no Stripe with sync off") });
   const r = await applyTicket(deps, change({ from_plan: "site", to_plan: "franchise", direction: "up" }));
   assert.ok(r.ok && r.manualPrice);
-  assert.match(r.ok ? r.manualPrice! : "", /^Plan sync is off\. In Stripe, change the price to £899 a month \(inc\. VAT\) from today, 1 Nov 2026, and add the part month of £/);
+  assert.match(r.ok ? r.manualPrice! : "", /^Plan sync is off\. In Stripe, change the price to £899 a month from today, 1 Nov 2026, and add the part month of £/);
   assert.ok(log.includes("switch") && log.includes("tracker"));
   noDash(r.ok ? r.manualPrice! : "");
 });

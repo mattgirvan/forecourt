@@ -11,7 +11,7 @@
  *   AND always when moving onto Group, even if the monthly price falls
  *   (Franchise to Group at 2 sites charges £2,000). Never refunded.
  *   Group to Franchise is £0 setup, so no payment step: straight to a ticket.
- * - All prices already include VAT. No Stripe Tax, nothing added on top.
+ * - Prices are final. Forecourt is not VAT registered. No Stripe Tax, nothing added on top.
  */
 import { PLANS, type PlanId } from "./catalog.ts";
 import { planMonthlyPence } from "./plan-change.ts";
@@ -25,7 +25,7 @@ export type PlanMove = {
   direction: PriceDirection;
   oldMonthlyPence: number;
   newMonthlyPence: number;
-  /** Paid on request, before the ticket. 0 means no payment step. Inc. VAT. */
+  /** Paid on request, before the ticket. 0 means no payment step. */
   setupDuePence: number;
   /** True when the request needs a payment before it reaches the team. */
   needsPayment: boolean;
@@ -85,18 +85,18 @@ export function partMonthPence(move: PlanMove, goLive: number, periodStart: numb
 const gbp = (p: number) =>
   `£${(p / 100).toLocaleString("en-GB", { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
-/** Confirm sheet lines. Customer copy: no dashes, prices shown inc. VAT. */
+/** Confirm sheet lines. Customer copy: no dashes, final prices. */
 export function moveLines(move: PlanMove, periodEndLabel?: string | null): string[] {
   const name = PLANS[move.to].name;
   if (move.direction === "same_plan") return [`You are already on ${name}.`];
   const lines: string[] = [];
-  lines.push(move.needsPayment ? `Setup difference, paid now: ${gbp(move.setupDuePence)} inc. VAT` : "Nothing to pay now.");
+  lines.push(move.needsPayment ? `Setup difference, paid now: ${gbp(move.setupDuePence)}` : "Nothing to pay now.");
   if (move.direction === "up") {
-    lines.push(`New monthly price: ${gbp(move.newMonthlyPence)} inc. VAT, from the day your change goes live.`);
+    lines.push(`New monthly price: ${gbp(move.newMonthlyPence)}, from the day your change goes live.`);
     lines.push("The part month from that day to the end of your billing month is added to your next bill.");
   } else {
     const when = periodEndLabel ? `from ${periodEndLabel}` : "from your next billing month";
-    lines.push(`New monthly price: ${gbp(move.newMonthlyPence)} inc. VAT (was ${gbp(move.oldMonthlyPence)}), ${when}.`);
+    lines.push(`New monthly price: ${gbp(move.newMonthlyPence)} (was ${gbp(move.oldMonthlyPence)}), ${when}.`);
     lines.push("There is no refund for setup or part months.");
   }
   return lines;

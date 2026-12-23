@@ -126,7 +126,7 @@ test("price rise with setup: paid step, go live line, no period end step", () =>
   const t = trackerFor(flowRow("site", "franchise", "up", 200000, 89900))!;
   assert.deepEqual(t.steps.map((s) => s.stage), ["requested", "paid", "switched", "setup", "complete"]);
   const sw = t.steps.find((s) => s.stage === "switched")!;
-  assert.match(sw.line, /From the day your change goes live, your new price of £899 a month \(inc\. VAT\) starts/);
+  assert.match(sw.line, /From the day your change goes live, your new price of £899 a month starts/);
   assert.doesNotMatch(sw.line, /as soon as the payment/);
   assert.ok(t.rise);
 });
@@ -141,7 +141,7 @@ test("group to franchise at 3 sites is a price rise with no setup: no payment, n
 test("price drop: no payment, price at period end, no charge no refund", () => {
   const t = trackerFor(flowRow("franchise", "site", "down", 0, 39900))!;
   assert.deepEqual(t.steps.map((s) => s.stage), ["requested", "switched", "setup", "priced", "complete"]);
-  assert.match(t.steps.find((s) => s.stage === "priced")!.title, /£399 a month \(inc\. VAT\)/);
+  assert.match(t.steps.find((s) => s.stage === "priced")!.title, /£399 a month/);
   assert.ok(!t.rise);
 });
 
@@ -172,8 +172,8 @@ test("old rows without direction keep the fixed scenario steps", () => {
 test("Atlas copy: pay line before payment, booked line on a drop", () => {
   const up = trackerFor(flowRow("site", "franchise", "up", 200000, 89900, { status: "pending_payment" }))!;
   const paidStep = up.steps.find((s) => s.stage === "paid")!;
-  assert.equal(paidStep.todo, "Pay the one-off setup difference of £2,000 (inc. VAT). Stripe sends your receipt.");
-  assert.match(paidStep.line, /^The one-off setup difference of £2,000 \(inc\. VAT\) has gone through/);
+  assert.equal(paidStep.todo, "Pay the one-off setup difference of £2,000. Stripe sends your receipt.");
+  assert.match(paidStep.line, /^The one-off setup difference of £2,000 has gone through/);
   const down = trackerFor(flowRow("franchise", "site", "down", 0, 39900, { effective_at: "2026-11-14T00:00:00Z" }))!;
   const sw = down.steps.find((s) => s.stage === "switched")!;
   assert.equal(sw.todoTitle, "Plan change booked");
