@@ -601,8 +601,8 @@ function TenantFile({
                 PLANS[plan].name,
                 `${file.site_count ?? 1} ${(file.site_count ?? 1) === 1 ? "site" : "sites"}`,
                 accountStatusLabel(migration) === "Migration" ? "Migration" : "",
-                packageLive(file.status) && billing === "trial" && days != null
-                  ? `${days} days left`
+                packageLive(file.status) && billing === "trial"
+                  ? days == null ? "Trial clock not started" : `${days} days left`
                   : "",
                 file.term_months ? `${file.term_months}-month contract` : "",
                 file.archived_at ? "Archived" : "",

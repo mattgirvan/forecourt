@@ -1,7 +1,7 @@
 /** A desk that is already paid for cannot be bought again. */
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ALREADY_PAID_MESSAGE, PLAN_CHECK_FAILED_MESSAGE, TRIAL_USED_MESSAGE, checkoutRefusal, sameDealership, trialAlreadyUsed } from "./checkout-guard.ts";
+import { ALREADY_PAID_MESSAGE, pilotCreditRefusal, PLAN_CHECK_FAILED_MESSAGE, TRIAL_USED_MESSAGE, checkoutRefusal, sameDealership, trialAlreadyUsed } from "./checkout-guard.ts";
 
 const sub = (status: string, extra: Record<string, unknown> = {}) => ({ status, ...extra });
 
@@ -108,4 +108,15 @@ test("round 7 nit: the account page only hides Trial for a site whose own orders
   assert.equal(trialAlreadyUsed([{ kind: "trial", status: "paid" }]), true);
   assert.equal(trialAlreadyUsed([{ kind: "trial", status: "pending" }]), false);
   assert.equal(trialAlreadyUsed([]), false);
+});
+
+test("a paid pilot can convert early or during the trial, never after expiry or without payment", () => {
+  const date = "2027-02-01T12:00:00Z";
+  const end = Date.parse(date);
+  assert.equal(pilotCreditRefusal(null, true), null);
+  assert.equal(pilotCreditRefusal(date, true, end - 1), null);
+  assert.match(pilotCreditRefusal(date, true, end) ?? "", /ended/);
+  assert.equal(pilotCreditRefusal(undefined, true), PLAN_CHECK_FAILED_MESSAGE);
+  assert.equal(pilotCreditRefusal("bad", true), PLAN_CHECK_FAILED_MESSAGE);
+  assert.equal(pilotCreditRefusal(null, false), PLAN_CHECK_FAILED_MESSAGE);
 });

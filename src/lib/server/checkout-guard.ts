@@ -95,3 +95,13 @@ export function checkoutRefusal(input: {
   }
   return null;
 }
+
+/** Honour early conversions, but never apply a credit merely because a
+ * tenant has an old trial label. Use the stored paid order and server clock. */
+export function pilotCreditRefusal(deadline: string | null | undefined, paid: boolean, now = Date.now()) {
+  if (!paid || deadline === undefined) return PLAN_CHECK_FAILED_MESSAGE;
+  if (deadline === null) return null;
+  const end = Date.parse(deadline);
+  if (!Number.isFinite(end)) return PLAN_CHECK_FAILED_MESSAGE;
+  return end <= now ? "Your 60 days have ended. Write to hello@forecourt.me to review your options. Nothing was charged." : null;
+}

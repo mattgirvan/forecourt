@@ -34,7 +34,8 @@ import { accountSitesSummary } from "@/lib/sites";
 import { SitePill } from "@/components/account/site-billing";
 import { AccountSites } from "@/components/account/account-sites";
 import { parseBillingSites } from "@/lib/site-billing";
-import { formatUkDate } from "@/lib/uk-date";
+import { acceptPilot } from "@/lib/server/accept-pilot";
+import { formatUkDate, formatUkDateTime } from "@/lib/uk-date";
 import { CUSTOMER_STEPS, CUSTOMER_STEP_COUNT } from "@/lib/journey";
 import { Chip, Row, Rows, Section, SectionStack } from "@/components/ui/section";
 import { PlanChangePanel } from "@/components/account/plan-change";
@@ -95,7 +96,27 @@ export function DealerPortal({
   const plan = normalizePlan(tenant.plan);
   const billing = normalizeBilling(plan, tenant.billing);
   const chosen = PLANS[plan];
-  const days = billing === "trial" ? trialDaysLeft(tenant.trial_ends_at) : null;
+  const [started, setStarted] = useState<{ id: number; endsAt: string } | null>(null);
+  const end = tenant.trial_ends_at || (started?.id === tenant.id ? started.endsAt : null);
+  const days = billing === "trial" ? trialDaysLeft(end) : null;
+  const pilot = billing === "trial" && packageLive(tenant.status);
+  const ready = tenant.stage === "testing" || tenant.stage === "live";
+  const [confirmed, setConfirmed] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState("");
+  async function startPilot() {
+    if (!confirmed || starting) return;
+    setStarting(true);
+    setStartError("");
+    try {
+      const { endsAt } = await acceptPilot({ data: { token, tenantId: tenant.id, confirmed } });
+      setStarted({ id: tenant.id, endsAt });
+    } catch (error) {
+      setStartError(error instanceof Error ? error.message : "Refresh your account to check the trial date.");
+    } finally {
+      setStarting(false);
+    }
+  }
   const seats = rolesForPlan(plan, billing);
   const monthly = monthTotalPence(plan, tenant.site_count ?? 1);
   const sitesLine = accountSitesSummary(tenant.sites);
@@ -131,6 +152,28 @@ export function DealerPortal({
       ) : null}
 
       <PaymentIssueNotice token={token} tenantId={tenant.id} />
+      {pilot && (
+        <section className="mt-4 space-y-3 rounded-2xl border border-line p-4 text-sm" aria-label="Pilot dates">
+          {end ? (
+            <p role="status">Your trial {days === 0 ? "ended" : "ends"} on {formatUkDateTime(end)} UK time.
+              {days === 0 && " Contact Forecourt to review your options."}</p>
+          ) : ready ? (
+            <>
+              <h2 className="font-semibold">Ready to start your 60 days?</h2>
+              <p>Check your desk first. Starting the trial makes no charge and does not subscribe you.</p>
+              <label className="flex min-h-11 items-center gap-3">
+                <input type="checkbox" checked={confirmed} disabled={starting}
+                  onChange={e => setConfirmed(e.target.checked)} />
+                My team can sign in, see our stock and use the agreed roles.
+              </label>
+              <Button disabled={!confirmed || starting} onClick={() => void startPilot()}>
+                {starting ? "Confirming…" : "Start my 60 days now"}
+              </Button>
+              {startError && <p role="alert">{startError}</p>}
+            </>
+          ) : <p>Your 60 days have not started. When your desk reaches testing, confirm access here to start the clock.</p>}
+        </section>
+      )}
 
       <div className="mt-3">
         <PillRow
@@ -189,7 +232,7 @@ export function DealerPortal({
         )}
         {tab === "billing" && (
           <div className="fc-section-stack">
-            {tenant.status === "live" && (
+            {tenant.status === "live" && billing !== "trial" && (
               <PlanChangePanel token={token} tenantId={tenant.id} plan={plan} where="account" />
             )}
             <Billing
@@ -197,7 +240,7 @@ export function DealerPortal({
               rows={receipts.rows}
               err={receipts.err}
               converting={converting}
-              onConvert={onConvert}
+              onConvert={days === 0 ? undefined : onConvert}
             />
           </div>
         )}
@@ -229,7 +272,7 @@ function nextStep(
       line: "Your details are saved. Pay setup to put your desk on our build list.",
       action: null,
     };
-  if (billing === "trial" && onConvert)
+  if (billing === "trial" && onConvert && days !== null && days > 0)
     return {
       title: "Stay on Site",
       line: `${days != null ? `${days} days left on the trial. ` : ""}If you stay, the trial fee comes off setup.`,
@@ -273,7 +316,7 @@ function Overview({
     billing === "trial"
       ? days != null
         ? `${days} days left on the 60-day trial. Monthly starts only if you stay.`
-        : "You are on the 60-day trial. Monthly starts only if you stay."
+        : "Your 60 days start when you confirm access. Monthly fees only apply if you subscribe."
       : `${PLANS[plan].perSite ? `${count} sites at ${gbpPence(PLANS[plan].monthPence)}. ` : ""}${
           isLive ? "Billed monthly." : "Monthly starts on your go live day."
         }`;

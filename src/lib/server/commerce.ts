@@ -23,6 +23,7 @@ import { OPEN_SESSION_MAX, expireOpenSessions, recentPendingCutoff } from "@/lib
 import {
   PLAN_CHECK_FAILED_MESSAGE,
   checkoutRefusal,
+  pilotCreditRefusal,
   trialAlreadyUsed,
   type GuardTenant,
   type StoredSubscription,
@@ -269,7 +270,7 @@ export const startCheckout = createServerFn({ method: "POST" })
     const { sb, userId } = await uid(data.token);
     const full = await sb
       .from("tenants")
-      .select("id, email, name, plan, status, billing, stage, stripe_subscription_id")
+      .select("id, email, name, plan, status, billing, stage, stripe_subscription_id, trial_ends_at")
       .eq("id", data.tenantId)
       .maybeSingle();
     const owned = (full.error
@@ -280,8 +281,17 @@ export const startCheckout = createServerFn({ method: "POST" })
             .eq("id", data.tenantId)
             .maybeSingle()
         ).data
-      : full.data) as (GuardTenant & { email?: string | null }) | null;
+      : full.data) as (GuardTenant & { email?: string | null; trial_ends_at?: string | null }) | null;
     if (!owned) return { url: null, message: "No site on this account." };
+
+    if (data.convertFromTrial) {
+      if (!onPaidTrial(owned)) return { url: null, message: "The trial credit only applies to a site that is on the trial." };
+      const paid = await moneyWriter(sb).from("orders").select("id")
+        .eq("tenant_id", data.tenantId).eq("user_id", userId).eq("kind", "trial")
+        .eq("status", "paid").gt("amount_pence", 0).like("stripe_session_id", "cs\\_live\\_%").limit(1);
+      const blocked = pilotCreditRefusal(owned.trial_ends_at, !paid.error && !!paid.data?.length);
+      if (blocked) return { url: null, message: blocked };
+    }
 
     // Never sell the same desk twice (see checkout-guard.ts). This runs before
     // any order or Stripe session exists.
@@ -342,9 +352,6 @@ export const startCheckout = createServerFn({ method: "POST" })
     // One shared rule (catalog checkoutQuote) decides the charge, so the Pay
     // button on the account page always matches what Stripe takes. Monthly
     // billing starts at go live; a site already live starts it now.
-    if (data.convertFromTrial && !onPaidTrial(owned)) {
-      return { url: null, message: "The trial credit only applies to a site that is on the trial." };
-    }
     const quote = checkoutQuote({
       plan: data.plan,
       billing: data.billing,
@@ -422,7 +429,7 @@ export const startCheckout = createServerFn({ method: "POST" })
                   unit_amount: setup,
                   product_data: {
                     name: productName,
-                    description: "One site, 60 days. Comes off the setup if you stay.",
+                    description: "One site. Confirm access to start your 60 days. Convert during the trial for setup credit.",
                   },
                 },
               },

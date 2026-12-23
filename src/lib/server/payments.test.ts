@@ -187,7 +187,7 @@ test("a verified Checkout session marks the order paid; plan and billing come fr
   );
 });
 
-test("a trial order sets a 60 day trial end", async () => {
+test("trial payment reserves setup without starting or overwriting the clock", async () => {
   const { store, calls } = memoryStore(order({ plan: "pilot", kind: "trial", amount_pence: 50_000 }));
   const r = await confirmPaymentFlow(
     {
@@ -204,7 +204,7 @@ test("a trial order sets a 60 day trial end", async () => {
   const p = calls[0].patch as Record<string, unknown>;
   assert.equal(p.status, "trial");
   assert.equal(p.billing, "trial");
-  assert.equal(p.trial_ends_at, "2026-11-30T21:00:00.000Z");
+  assert.equal(Object.hasOwn(p, "trial_ends_at"), false);
 });
 
 test("sessions that are not proof of payment for this order are refused", async () => {

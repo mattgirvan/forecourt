@@ -419,7 +419,7 @@ function AccountInner() {
         : `${gbpPence(dueToday)} one-off setup`;
   const monthlyLine =
     effectiveBilling === "trial"
-      ? "Only if you stay, from the day you convert"
+      ? "Only if you subscribe. Confirm access to start the 60 days."
       : `${gbpPence(monthly)} a month${chosen.perSite ? ` for ${siteCount} sites` : ""}, ${
           monthlyNow
             ? "from today"
@@ -480,6 +480,7 @@ function AccountInner() {
   if (showPortal && current && token) {
     return (
       <DealerPortal
+        key={current.id}
         token={token}
         tenant={current}
         notice={notice}
@@ -563,8 +564,7 @@ function AccountInner() {
               >
                 <div className="text-sm font-medium">60-day trial</div>
                 <div className="mt-1 text-xs text-muted">
-                  {gbpPence(PLANS.site.trialPence!)} once. Sales + manager. Comes off setup if you
-                  stay.
+                  {gbpPence(PLANS.site.trialPence!)} once. Sales, management, host and progressor. Your 60 days start when you confirm access.
                 </div>
               </button>
             )}
@@ -680,7 +680,7 @@ function AccountInner() {
                 </li>
               )}
               {effectiveBilling === "trial" && (
-                <li>60-day site trial. The £1,500 comes off setup if you stay.</li>
+                <li>Confirm access in your account to start the 60 days. Convert during the trial for £1,500 off setup.</li>
               )}
               <li>
                 Full terms, including payment and sign-off:{" "}
@@ -800,7 +800,7 @@ function AccountInner() {
           </ul>
           <p className="mt-4 text-sm">
             {effectiveBilling === "trial" ? (
-              <>First charge {gbpPence(setup)}. Monthly starts when you convert.</>
+              <>First charge {gbpPence(setup)}. Monthly fees apply only if you subscribe.</>
             ) : (
               <>
                 Today {gbpPence(dueToday)}

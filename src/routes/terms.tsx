@@ -46,8 +46,7 @@ function TermsPage() {
         <h2>Packages</h2>
         <ul>
           <li>
-            <strong>Site, 60-day trial</strong>: a paid pilot for one dealership. £1,500. Sales and
-            management roles. If you convert to a site subscription inside 60 days, that £1,500 comes off
+            <strong>Site, 60-day trial</strong>: a paid pilot for one dealership. £1,500. Sales, management, host and progressor roles. Your 60 days start when the account owner confirms access to the desk, stock and agreed roles in their account. If you convert during the trial, that £1,500 comes off
             setup. If you do not, the desk comes down. No refund once we have started standing it up.
           </li>
           <li>

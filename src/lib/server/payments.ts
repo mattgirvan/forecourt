@@ -50,7 +50,7 @@ export type TenantPaidPatch = {
   status: "trial" | "subscribed";
   plan: PlanId;
   billing: BillingKind;
-  trial_ends_at: string | null;
+  trial_ends_at?: string | null;
   stripe_subscription_id?: string;
   stripe_customer_id?: string;
 };
@@ -107,7 +107,7 @@ export interface PaymentStore {
 
 export type Logger = { error: (...a: unknown[]) => void; warn: (...a: unknown[]) => void };
 
-const TRIAL_DAYS = 60;
+
 
 function refId(ref: StripeRef): string | null {
   if (!ref) return null;
@@ -146,8 +146,8 @@ export function verifyPaidSession(
 export function paidTenantPatch(
   order: OrderRow,
   session: Pick<CheckoutSessionLike, "subscription" | "customer"> | null,
-  current: { trial_ends_at: string | null } | null,
-  now: Date = new Date(),
+  _current: { trial_ends_at: string | null } | null,
+  _now?: Date,
 ): TenantPaidPatch {
   const billing = orderBilling(order);
   const plan = normalizePlan(order.plan);
@@ -155,10 +155,9 @@ export function paidTenantPatch(
     status: billing === "trial" ? "trial" : "subscribed",
     plan,
     billing,
-    trial_ends_at:
-      billing === "trial"
-        ? current?.trial_ends_at || new Date(now.getTime() + TRIAL_DAYS * 86_400_000).toISOString()
-        : null,
+    // Owner acceptance sets the pilot deadline. Even a late payment retry
+    // must never write an older value over that date.
+    ...(billing === "subscription" ? { trial_ends_at: null } : {}),
   };
   const sub = refId(session?.subscription);
   const customer = refId(session?.customer);

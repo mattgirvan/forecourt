@@ -33,7 +33,7 @@ export function PricingPage() {
             Site, franchise, or group.
           </h1>
           <p className="mx-auto mt-4 max-w-lg text-base text-muted">
-            A 60-day trial exists for one site. Franchise and group are a 12-month subscription.
+            For one site, your 60 days start when you confirm access in your account. Franchise and group are a 12-month subscription.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <BookDemoButton />
