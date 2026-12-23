@@ -23,10 +23,10 @@ export const SITE = {
  * platform head injector actually serves on the live site.
  */
 export const OG_IMAGE = {
-  url: `${SITE.url}/social-share-1200x630.png`,
+  url: `${SITE.url}/forecourt-share-v9.jpg`,
   width: "1200",
   height: "630",
-  alt: "Forecourt",
+  alt: "Forecourt. From the stock list to collection day. Software for UK dealerships.",
 } as const;
 
 /** og:image + size + alt, and the matching twitter:image tags. */
