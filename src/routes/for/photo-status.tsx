@@ -19,6 +19,7 @@ export const Route = createFileRoute("/for/photo-status")({
 function PhotoStatusPage() {
   return (
     <PhrasePage
+      photoDemo
       eyebrow="Photo status"
       h1="Which cars still need photos?"
       lead="Start with your stock spreadsheet. Filter the list to see what is waiting for photographs and update each car as it moves through preparation."

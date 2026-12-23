@@ -135,3 +135,16 @@ test("desk first_deal_logged is parsed, recorded once per tenant, and sends no e
   const bad = { ...req, signature: signDeskBody("x".repeat(40), ts, raw) };
   assert.equal((await handleDeskEvent(bad, deps)).status, 401);
 });
+
+import { campaignSource, summarise, validCount } from "../demo-counts.ts";
+test("demo campaign counts only keep broad labels and separate clicks from tries", () => {
+  assert.equal(campaignSource("?utm_source=LinkedIn&name=drop"), "linkedin");
+  assert.equal(campaignSource("?utm_source=person%40example.org"), "other");
+  assert.equal(campaignSource("?utm_source=staff"), null);
+  assert.equal(validCount({ action: "booked", page: "home", channel: "intro" } as never), false);
+  assert.deepEqual(summarise([
+    { page: "photos", channel: "intro", action: "view", hits: 3 },
+    { page: "photos", channel: "intro", action: "try", hits: 1 },
+    { page: "photos", channel: "intro", action: "booking_click", hits: 2 },
+  ]), [{ page: "photos", channel: "intro", view: 3, try: 1, booking_click: 2 }]);
+});

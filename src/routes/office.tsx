@@ -1,3 +1,4 @@
+import { DemoReport } from "@/components/office/demo-report";
 import { SkeletonCards } from "@/components/ui/skeleton";
 import { askConfirm } from "@/components/ui/confirm-sheet";
 import { PlanChangePanel } from "@/components/account/plan-change";
@@ -350,12 +351,15 @@ function OfficeInner() {
         )}
 
         {tab === "overview" && !search.id && (
+          <>
           <OfficeOverview
             rows={rows}
             firstName={(me.name || "").split(/\s+/)[0] ?? ""}
             onOpen={(id) => go({ tab: "customers", id })}
             onSearch={() => go({ tab: "customers" })}
           />
+          {token && me.role === "owner" && <DemoReport token={token} />}
+          </>
         )}
 
         {tab === "customers" && !search.id && (
