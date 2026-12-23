@@ -39,6 +39,7 @@ function PrivacyPage() {
           <li>Payment details via Stripe. We do not see full card numbers.</li>
           <li>Messages you send us on your account.</li>
           <li>Your email, if you sign up for Forecourt updates. Consent is the basis. We only add you after you confirm, and every email has an unsubscribe link.</li>
+          <li>When enabled, we count photo demo page loads, example use and booking link clicks by day, page and broad campaign source. These totals use no visitor IDs or advertising cookies.</li>
           <li>Technical logs Vercel keeps to run the site.</li>
         </ul>
         <p>We do not sell this. We do not run advertising cookies. Sign-in cookies are strictly necessary.</p>

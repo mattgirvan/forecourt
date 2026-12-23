@@ -187,7 +187,7 @@ test("a verified Checkout session marks the order paid; plan and billing come fr
   );
 });
 
-test("a trial order sets a 60 day trial end", async () => {
+test("trial payment reserves setup without starting or overwriting the clock", async () => {
   const { store, calls } = memoryStore(order({ plan: "pilot", kind: "trial", amount_pence: 50_000 }));
   const r = await confirmPaymentFlow(
     {
@@ -204,7 +204,7 @@ test("a trial order sets a 60 day trial end", async () => {
   const p = calls[0].patch as Record<string, unknown>;
   assert.equal(p.status, "trial");
   assert.equal(p.billing, "trial");
-  assert.equal(p.trial_ends_at, "2026-11-30T21:00:00.000Z");
+  assert.equal(Object.hasOwn(p, "trial_ends_at"), false);
 });
 
 test("sessions that are not proof of payment for this order are refused", async () => {
@@ -449,4 +449,71 @@ test("the look-alike check failing never fails the payment", async () => {
   assert.deepEqual(r, { status: 200, body: "ok" });
   assert.equal(m.state.order?.status, "paid");
   assert.ok(q.lines.some((l) => l.includes("similar dealership check failed")));
+});
+
+test("a replay after refund cannot restore the package or repeat onboarding", async () => {
+  const m = memoryStore(order({status:"refunded"}), {tenant:{status:"refunded"}});
+  const { deps } = hookDeps(m.store, completed());
+  let messages = 0;
+  const response = await handleStripeWebhook({...deps, onPaid:async () => { messages++; }}, "{}", "sig");
+  assert.equal(response.status, 200);
+  assert.equal(m.state.order?.status, "refunded");
+  assert.equal(messages, 0);
+  const result = await confirmPaymentFlow({userId:"user-a", stripeSecret:"sk_test", store:m.store,
+    log:quietLog().log, retrieveSession:async () => session()}, {sessionId:"cs_test_1"});
+  assert.equal(result.ok, false);
+  assert.equal(m.calls.length, 0);
+});
+
+test("a mismatched dealership reference cannot start onboarding", async () => {
+  const m = memoryStore(order());
+  const { deps } = hookDeps(m.store, completed(session({metadata:{order_id:"7",tenant_id:"55"}})));
+  assert.equal((await handleStripeWebhook(deps,"{}","sig")).status,422);
+  assert.equal(m.calls.length,0);
+});
+
+test("an interrupted order receipt retries the paid pilot once without resetting acceptance", async () => {
+  const m = memoryStore(order({kind:"trial",amount_pence:150000}));
+  const base = m.store.markOrderPaid;
+  let interrupted = true;
+  const tenant = await m.store.loadTenant(3);
+  m.store.loadTenant = async () => ({ ...tenant! });
+  m.store.updateTenant = async (_,patch) => { Object.assign(tenant!,patch); };
+  m.store.markOrderPaid = async (...args) => {
+    if (interrupted) { interrupted = false; throw new Error("receipt unavailable"); }
+    await base(...args);
+  };
+  const { deps } = hookDeps(m.store,completed(session({subscription:null,mode:"payment",amount_total:150000})));
+  assert.equal((await handleStripeWebhook(deps,"{}","sig")).status,500);
+  assert.equal(m.state.order?.status,"pending");
+  assert.equal((await handleStripeWebhook(deps,"{}","sig")).status,200);
+  assert.equal(m.state.order?.status,"paid");
+  assert.equal(tenant!.trial_ends_at,null);
+  tenant!.trial_ends_at="2027-02-01T09:00:00Z";
+  assert.equal((await handleStripeWebhook(deps,"{}","sig")).status,200);
+  assert.equal(tenant!.trial_ends_at,"2027-02-01T09:00:00Z");
+  assert.equal(m.calls.filter(c=>c.op==="seed").length,1);
+});
+
+test("Stripe SDK verifies signed fictional checkout, retry and subscription cancellation offline", async () => {
+  const Stripe = (await import("stripe")).default;
+  const stripe = new Stripe("sk_test_offline");
+  const secret = "whsec_fixture_only";
+  const m = memoryStore(order({ kind: "subscription", amount_pence: 450000 }));
+  const { deps } = hookDeps(m.store, completed());
+  const send = (event: WebhookEvent, tamper = false) => {
+    const payload = JSON.stringify({ ...event, livemode: false, object: "event" });
+    const sig = stripe.webhooks.generateTestHeaderString({ payload, secret });
+    return handleStripeWebhook({ ...deps, webhookSecret: secret,
+      constructEvent: (body, signature, key) => stripe.webhooks.constructEvent(body,signature,key) as unknown as WebhookEvent,
+    }, tamper ? payload + " " : payload, sig);
+  };
+  const paid = completed(session({ amount_total:450000, metadata:{ order_id:"7",tenant_id:"3",user_id:"user-a",kind:"subscription" } }));
+  assert.equal((await send(paid,true)).status,400);
+  assert.equal(m.calls.length,0);
+  assert.equal((await send(paid)).status,200);
+  assert.equal((await send(paid)).status,200);
+  assert.equal((await send({type:"customer.subscription.deleted",data:{object:{id:"sub_1"}}})).status,200);
+  assert.deepEqual(m.calls.map(x=>x.op),["updateTenant","markOrderPaid","seed","cancel"]);
+  assert.equal(m.calls.at(-1)?.id,"sub_1");
 });

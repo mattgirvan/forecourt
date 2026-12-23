@@ -1,4 +1,5 @@
-import { BOOKING_URL } from "@/lib/journey";
+import { PhotoExample } from "@/components/photo-example";
+import { DEMO_BOOKING_URL } from "@/components/demo-trial-cta";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/reveal";
@@ -16,6 +17,7 @@ export type PhraseLink = {
 };
 
 export type PhrasePageProps = {
+  photoDemo?: boolean;
   eyebrow: string;
   h1: string;
   lead: string;
@@ -24,7 +26,7 @@ export type PhrasePageProps = {
   links: readonly PhraseLink[];
 };
 
-export function PhrasePage({ eyebrow, h1, lead, points, ctaLabel, links }: PhrasePageProps) {
+export function PhrasePage({ photoDemo, eyebrow, h1, lead, points, ctaLabel, links }: PhrasePageProps) {
   return (
     <SiteShell>
       <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-24">
@@ -38,6 +40,7 @@ export function PhrasePage({ eyebrow, h1, lead, points, ctaLabel, links }: Phras
           </p>
         </Reveal>
 
+        {photoDemo && <PhotoExample page="photos" />}
         <ul className="mt-12 grid gap-3">
           {points.map((p, i) => (
             <Reveal
@@ -61,7 +64,7 @@ export function PhrasePage({ eyebrow, h1, lead, points, ctaLabel, links }: Phras
             style={{ backgroundColor: "#D9A24B" }}
             asChild
           >
-            <a href={BOOKING_URL} target="_blank" rel="noopener noreferrer">
+            <a href={DEMO_BOOKING_URL} target="_blank" rel="noopener noreferrer">
               {ctaLabel} <ArrowRight className="size-4" />
             </a>
           </Button>

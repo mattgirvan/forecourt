@@ -5,6 +5,7 @@
  * while createFileRoute server.handlers (same path as Stripe webhook) see real env.
  * Desk scaffold and the staff Token chip must share THIS path.
  */
+import { requireBuildPayment } from "./build-eligibility";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   buildBriefMarkdown,
@@ -74,11 +75,19 @@ export async function executeSendToBuild(
   const { data: t, error } = await sb
     .from("tenants")
     .select(
-      "id, slug, name, legal, phone, email, domain, sites, features, ingest, plan, billing, staff_json, principal_name, group_name, pack_json, stage",
+      "id, user_id, status, archived_at, cancelled_at, slug, name, legal, phone, email, domain, sites, features, ingest, plan, billing, staff_json, principal_name, group_name, pack_json, stage",
     )
     .eq("id", tenantId)
     .maybeSingle();
   if (error || !t) throw new Error("No order.");
+
+  const { data: paidOrders, error: orderError } = await sb
+    .from("orders")
+    .select("tenant_id, user_id, status, amount_pence, stripe_session_id")
+    .eq("tenant_id", tenantId)
+    .eq("status", "paid");
+  if (orderError) throw new Error("Build paused. Could not verify payment. Try again.");
+  requireBuildPayment(t, paidOrders ?? []);
 
   const pack = packFromTenant(t);
   const plan = normalizePlan(t.plan);
@@ -98,14 +107,18 @@ export async function executeSendToBuild(
     tenantId,
   });
 
-  await sb
+  const claim = sb
     .from("tenants")
     .update({
-      stage: "build",
+      ...(["live", "testing"].includes(t.stage) ? {} : { stage: "build" }),
       pack_json: JSON.stringify(pack),
       repo_slug: repo,
     })
-    .eq("id", tenantId);
+    .eq("id", tenantId).eq("user_id", t.user_id).eq("status", t.status)
+    .is("archived_at", null).is("cancelled_at", null);
+  const { data: saved, error: saveError } = await (t.stage == null ? claim.is("stage", null) : claim.eq("stage", t.stage))
+    .select("id").maybeSingle();
+  if (saveError || !saved) throw new Error("Build paused. Refresh the dealership before retrying.");
 
   const claimedAt = new Date().toISOString();
   const { data: job, error: jobErr } = await sb
@@ -122,9 +135,9 @@ export async function executeSendToBuild(
   if (jobErr || !job) throw new Error(jobErr?.message ?? "Could not queue the build job.");
 
   try {
-    const result = await scaffoldDeskRepo(pack);
+    const result = await scaffoldDeskRepo(pack, tenantId);
     const finishedAt = new Date().toISOString();
-    await sb
+    const { data: recorded, error: recordError } = await sb
       .from("build_jobs")
       .update({
         status: "succeeded",
@@ -132,8 +145,8 @@ export async function executeSendToBuild(
         repo_html_url: result.htmlUrl,
         finished_at: finishedAt,
       })
-      .eq("id", job.id);
-    await sb.from("tenants").update({ repo_slug: result.repo }).eq("id", tenantId);
+      .eq("id", job.id).select("id").maybeSingle();
+    if (recordError || !recorded) throw new Error("Repository prepared but the job receipt was not confirmed. Check before retrying.");
     const body = result.created
       ? `Private repo ${result.repo} created from forecourt-desk. tenant.json locked. Supabase and Vercel are still manual.`
       : `Repo ${result.repo} already existed, so tenant.json was updated. Supabase and Vercel are still manual.`;

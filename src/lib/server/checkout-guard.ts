@@ -95,3 +95,27 @@ export function checkoutRefusal(input: {
   }
   return null;
 }
+
+/** Honour early conversions, but never apply a credit merely because a
+ * tenant has an old trial label. Use the stored paid order and server clock. */
+export function pilotCreditRefusal(deadline: string | null | undefined, paid: boolean, now = Date.now()) {
+  if (!paid || deadline === undefined) return PLAN_CHECK_FAILED_MESSAGE;
+  if (deadline === null) return null;
+  const end = Date.parse(deadline);
+  if (!Number.isFinite(end)) return PLAN_CHECK_FAILED_MESSAGE;
+  return end <= now ? "Your 60 days have ended. Write to hello@forecourt.me to review your options. Nothing was charged." : null;
+}
+
+// The hosted control plane is shared. Keep preview sessions and test keys away
+// from real orders. Existing Stripe callbacks continue even when intake is off.
+export function pilotIntake(input: {
+  deployment?: string; secret?: string; webhook?: string; writer: boolean;
+  invited?: string; tenantId: number; plan: string; billing: string; converting?: boolean;
+}) {
+  const allowed = (input.invited ?? "").split(",").map(id => id.trim());
+  return input.deployment === "production" && /^(sk|rk)_live_.+/.test(input.secret ?? "") &&
+    !!input.webhook?.startsWith("whsec_") && input.webhook.length > 6 && input.writer &&
+    Number.isSafeInteger(input.tenantId) && input.tenantId > 0 && allowed.includes(String(input.tenantId)) &&
+    input.plan === "site" && (input.billing === "trial" ? !input.converting :
+      input.billing === "subscription" && input.converting === true);
+}

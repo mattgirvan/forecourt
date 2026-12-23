@@ -1,3 +1,6 @@
+import { DemoMeetings } from "@/components/office/demo-meetings";
+import { BillingReview, DailyBilling } from "@/components/office/billing-review";
+import { DemoReport } from "@/components/office/demo-report";
 import { SkeletonCards } from "@/components/ui/skeleton";
 import { askConfirm } from "@/components/ui/confirm-sheet";
 import { PlanChangePanel } from "@/components/account/plan-change";
@@ -327,6 +330,7 @@ function OfficeInner() {
 
         {tab === "sites" && !search.id && token && (
           <div className="mt-6">
+            {me.role === "owner" && <DailyBilling token={token} />}
             <OfficeSiteBillingPanel token={token} />
           </div>
         )}
@@ -350,12 +354,16 @@ function OfficeInner() {
         )}
 
         {tab === "overview" && !search.id && (
+          <>
           <OfficeOverview
             rows={rows}
             firstName={(me.name || "").split(/\s+/)[0] ?? ""}
             onOpen={(id) => go({ tab: "customers", id })}
             onSearch={() => go({ tab: "customers" })}
           />
+          {token && me.role === "owner" && <DemoReport token={token} />}
+          {token && me.role === "owner" && <DemoMeetings token={token} />}
+          </>
         )}
 
         {tab === "customers" && !search.id && (
@@ -601,8 +609,8 @@ function TenantFile({
                 PLANS[plan].name,
                 `${file.site_count ?? 1} ${(file.site_count ?? 1) === 1 ? "site" : "sites"}`,
                 accountStatusLabel(migration) === "Migration" ? "Migration" : "",
-                packageLive(file.status) && billing === "trial" && days != null
-                  ? `${days} days left`
+                packageLive(file.status) && billing === "trial"
+                  ? days == null ? "Trial clock not started" : `${days} days left`
                   : "",
                 file.term_months ? `${file.term_months}-month contract` : "",
                 file.archived_at ? "Archived" : "",
@@ -851,6 +859,7 @@ function TenantFile({
           </Section>
           {owner && (
             <Section title="Package" rail="slate">
+              <BillingReview key={tenantId} token={token} tenantId={tenantId} />
               <p className="text-sm text-muted">
                 {file.signed_off_at
                   ? "Signed off live. Setup is not refundable from here."

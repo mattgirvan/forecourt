@@ -56,7 +56,7 @@ test("true up: a trialing Group with 4 live sites bills 4", async () => {
 const src = (p: string) => readFileSync(new URL(`../../../${p}`, import.meta.url), "utf8");
 
 test("both go live paths reach the true up through startMonthlyForTenant", () => {
-  assert.match(src("src/lib/server/billing-go-live.ts"), /trueUpSiteBilling\(sb, tenantId, actorEmail\)/);
+  assert.match(src("src/lib/server/billing-go-live.ts"), /trueUpSiteBilling\(sb, tenantId, actorEmail, \{ expectedSubscription: t.stripe_subscription_id \}\)/);
   const goLive = src("src/lib/server/billing-go-live.ts");
   assert.ok(goLive.indexOf("trueUpSiteBilling(") < goLive.indexOf("startMonthlyAtGoLive("), "true up runs before the trial ends");
   assert.match(src("src/lib/server/build.ts"), /startMonthlyForTenant\(/);

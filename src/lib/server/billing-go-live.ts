@@ -3,6 +3,7 @@ import { env } from "@/lib/env.server";
 import { monthlyStartedEvent } from "@/lib/account-events";
 import { gbpPence, monthTotalPence, normalizePlan } from "@/lib/catalog";
 import {
+  tenantEnded,
   goLiveConfirmText,
   monthlyStartMessage,
   previewMonthlyStart,
@@ -28,21 +29,30 @@ export async function startMonthlyForTenant(
 ): Promise<{ result: MonthlyStartResult; message: string }> {
   let result: MonthlyStartResult;
   try {
-    const { data: t } = await sb
+    const { data: t, error } = await sb
       .from("tenants")
-      .select("stripe_subscription_id, billing, status")
+      .select("stripe_subscription_id, billing, status, stage, archived_at, cancelled_at")
       .eq("id", tenantId)
       .maybeSingle();
     // Callers pass the status from before they marked the site live.
     const tenantStatus = opts.priorStatus !== undefined ? opts.priorStatus : ((t?.status as string | null) ?? null);
     // Group and Franchise: line the site count up before the trial ends, so the
     // first bill is right (Group minimum 2). No tenant_sites rows: nothing runs.
-    try {
-      const { trueUpSiteBilling } = await import("@/lib/server/site-billing-server");
-      await trueUpSiteBilling(sb, tenantId, actorEmail);
-    } catch (err) {
-      console.error("[billing] site count true up failed for tenant", tenantId, err);
+    if (error || !t || t.archived_at || t.cancelled_at || t.status !== "live" || t.stage !== "live" || tenantEnded(tenantStatus)) {
+      throw new Error("Live package could not be verified");
     }
+    const beforeStart = async () => {
+      if (t.billing !== "subscription") throw new Error("Subscription does not match the package");
+      const { trueUpSiteBilling } = await import("@/lib/server/site-billing-server");
+      const check = await trueUpSiteBilling(sb, tenantId, actorEmail, { expectedSubscription: t.stripe_subscription_id });
+      if (check.result && !check.result.changed && check.result.reason !== "already_in_step") {
+        throw new Error("Site quantities could not be confirmed");
+      }
+      const { data: current, error: stale } = await sb.from("tenants").select("id")
+        .eq("id", tenantId).eq("status", "live").eq("stage", "live").eq("billing", "subscription")
+        .eq("stripe_subscription_id", t.stripe_subscription_id).is("cancelled_at", null).is("archived_at", null).maybeSingle();
+      if (stale || !current) throw new Error("Package changed during billing check");
+    };
     const secret = stripeSecret();
     const Stripe = secret ? (await import("stripe")).default : null;
     const stripe = Stripe && secret ? new Stripe(secret) : null;
@@ -57,7 +67,7 @@ export async function startMonthlyForTenant(
         log: console,
       },
       (t?.stripe_subscription_id as string | null | undefined) ?? null,
-      { tenantStatus },
+      { tenantStatus, tenantId, beforeStart },
     );
   } catch (err) {
     console.error("[billing] go live billing check failed for tenant", tenantId, err);
@@ -65,7 +75,6 @@ export async function startMonthlyForTenant(
   }
   const message = monthlyStartMessage(result);
   if (result.started) {
-    const { sendAccountEventEmail } = await import("@/lib/server/journey-email");
     let totalPence: number | null = null;
     try {
       const { data: tt } = await sb.from("tenants").select("plan, site_count, sites").eq("id", tenantId).maybeSingle();
@@ -78,7 +87,12 @@ export async function startMonthlyForTenant(
     } catch {
       totalPence = null;
     }
-    await sendAccountEventEmail({ tenantId, ...monthlyStartedEvent({ tenantId, subscriptionId: result.subscriptionId, totalPence }) });
+    try {
+      const { sendAccountEventEmail } = await import("@/lib/server/journey-email");
+      await sendAccountEventEmail({ tenantId, ...monthlyStartedEvent({ tenantId, subscriptionId: result.subscriptionId, totalPence }) });
+    } catch {
+      console.error("[billing] monthly start email failed for tenant", tenantId);
+    }
   }
   try {
     await sb.from("build_events").insert({

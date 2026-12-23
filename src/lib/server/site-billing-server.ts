@@ -346,17 +346,23 @@ export async function trueUpSiteBilling(
   sb: SupabaseClient,
   tenantId: number,
   actorEmail: string,
-  deps: { subscriptions?: SiteSubsLike | null; mode?: SiteBillingMode } = {},
+  deps: { expectedSubscription?: string; subscriptions?: SiteSubsLike | null; mode?: SiteBillingMode } = {},
 ): Promise<{ result: SiteSyncResult | null; message: string | null }> {
-  const { data: t } = await sb
+  const { data: t, error: readError } = await sb
     .from("tenants")
-    .select("id, plan, status, stripe_subscription_id")
+    .select("id, plan, status, stripe_subscription_id, archived_at, cancelled_at, stage, billing")
     .eq("id", tenantId)
     .maybeSingle();
+  if (readError || !t) throw new Error("Package unavailable for site count check");
+  if (deps.expectedSubscription && (t.stripe_subscription_id !== deps.expectedSubscription ||
+      t.stage !== "live" || t.status !== "live" || t.billing !== "subscription" || t.cancelled_at || t.archived_at)) {
+    throw new Error("Package changed before the site count check");
+  }
   const plan = normalizePlan((t?.plan as string) ?? "site");
   if (!t || (plan !== "group" && plan !== "franchise")) return { result: null, message: null };
   const { data: rows, error } = await readSites(sb, tenantId);
-  if (error || !rows?.length) return { result: null, message: null };
+  if (error) throw new Error("Site count unavailable");
+  if (!rows?.length) return { result: null, message: null };
   const sent: ItemChange[][] = [];
   const { mode, subscriptions } = await pickSubs(deps, sent);
   const result = await syncSiteBilling(
@@ -383,6 +389,7 @@ export async function trueUpSiteBilling(
   } catch {
     /* best effort */
   }
+  if (result.changed && mode !== "live") throw new Error("Site count change was simulated only");
   return { result, message };
 }
 

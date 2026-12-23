@@ -419,7 +419,7 @@ function AccountInner() {
         : `${gbpPence(dueToday)} one-off setup`;
   const monthlyLine =
     effectiveBilling === "trial"
-      ? "Only if you stay, from the day you convert"
+      ? "Only if you subscribe. Confirm access to start the 60 days."
       : `${gbpPence(monthly)} a month${chosen.perSite ? ` for ${siteCount} sites` : ""}, ${
           monthlyNow
             ? "from today"
@@ -428,7 +428,7 @@ function AccountInner() {
 
   const payLabel = (() => {
     if (busy) return "Opening…";
-    if (effectiveBilling === "trial") return `Start 60 days: ${gbpPence(setup)}`;
+    if (effectiveBilling === "trial") return `Pay ${gbpPence(setup)} for the pilot`;
     if (monthlyNow) return `Pay ${gbpPence(dueToday)} today: setup and first month`;
     if (converting) return `Pay ${gbpPence(setup)} remaining setup today`;
     return `Pay ${gbpPence(setup)} setup today`;
@@ -480,6 +480,7 @@ function AccountInner() {
   if (showPortal && current && token) {
     return (
       <DealerPortal
+        key={current.id}
         token={token}
         tenant={current}
         notice={notice}
@@ -500,7 +501,7 @@ function AccountInner() {
         <p className="text-[13px] font-medium text-muted">Get started</p>
         <h1 className="mt-2 text-4xl font-semibold tracking-tight">Your package.</h1>
         <p className="mt-3 max-w-md text-sm text-muted">
-          Site can start on 60 days. Franchise and group are a 12-month subscription.
+          Site pilots are by invitation. Save your details first, then contact hello@forecourt.me to arrange access.
         </p>
         {current && (
           <button
@@ -563,8 +564,7 @@ function AccountInner() {
               >
                 <div className="text-sm font-medium">60-day trial</div>
                 <div className="mt-1 text-xs text-muted">
-                  {gbpPence(PLANS.site.trialPence!)} once. Sales + manager. Comes off setup if you
-                  stay.
+                  {gbpPence(PLANS.site.trialPence!)} once. Sales, management, host and progressor. Your 60 days start when you confirm access.
                 </div>
               </button>
             )}
@@ -680,7 +680,7 @@ function AccountInner() {
                 </li>
               )}
               {effectiveBilling === "trial" && (
-                <li>60-day site trial. The £1,500 comes off setup if you stay.</li>
+                <li>Confirm access in your account to start the 60 days. Convert during the trial for £1,500 off setup.</li>
               )}
               <li>
                 Full terms, including payment and sign-off:{" "}
@@ -739,14 +739,14 @@ function AccountInner() {
             it, then you go live.
           </p>
           <div className="flex flex-wrap items-center gap-2 pt-2">
-            <Button
+            {effectiveBilling === "trial" || converting ? <Button
               type="button"
               size="lg"
               onClick={() => void pay()}
               disabled={busy || !name.trim() || !termsOk || (needsContract && !contractOk)}
             >
               {payLabel}
-            </Button>
+            </Button> : <Button asChild><Link to="/contact">Discuss your subscription</Link></Button>}
             <Button
               type="button"
               variant="ghost"
@@ -800,7 +800,7 @@ function AccountInner() {
           </ul>
           <p className="mt-4 text-sm">
             {effectiveBilling === "trial" ? (
-              <>First charge {gbpPence(setup)}. Monthly starts when you convert.</>
+              <>First charge {gbpPence(setup)}. Monthly fees apply only if you subscribe.</>
             ) : (
               <>
                 Today {gbpPence(dueToday)}
