@@ -3,6 +3,9 @@ const defaultUrl = "https://hxodmtmrnpxzkfwhrsjg.supabase.co";
 export const SUPABASE_URL =
   (import.meta.env?.VITE_SUPABASE_URL as string | undefined)?.trim() || defaultUrl;
 
+export const usesForecourtDatabase =
+  new URL(SUPABASE_URL).hostname === new URL(defaultUrl).hostname;
+
 export const SUPABASE_ANON =
   (import.meta.env?.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ||
   (import.meta.env?.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim() ||

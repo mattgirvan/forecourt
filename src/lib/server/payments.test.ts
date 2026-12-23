@@ -517,3 +517,26 @@ test("Stripe SDK verifies signed fictional checkout, retry and subscription canc
   assert.deepEqual(m.calls.map(x=>x.op),["updateTenant","markOrderPaid","seed","cancel"]);
   assert.equal(m.calls.at(-1)?.id,"sub_1");
 });
+
+test("signed events cannot cross Stripe modes or apply test payments to the live database", async () => {
+  for (const [liveOnly, key, livemode] of [
+    [true, "sk_test_fixture", false],
+    [true, "sk_live_fixture", undefined],
+    [false, "rk_live_fixture", false],
+    [false, "sk_test_fixture", true],
+  ] as const) {
+    const m = memoryStore(order());
+    const { deps } = hookDeps(m.store, { ...completed(), livemode });
+    const r = await handleStripeWebhook({ ...deps, stripeSecret: key, liveOnly }, "{}", "s");
+    assert.equal(r.status, 400);
+    assert.equal(m.state.order?.status, "pending");
+  }
+  for (const live of [true, false]) {
+    const m = memoryStore(order());
+    const { deps } = hookDeps(m.store, { ...completed(), livemode: live });
+    const stripeSecret = live ? "sk_live_fixture" : "sk_test_fixture";
+    const r = await handleStripeWebhook({ ...deps, stripeSecret, liveOnly: live }, "{}", "s");
+    assert.equal(r.status, 200);
+    assert.equal(m.state.order?.status, "paid");
+  }
+});

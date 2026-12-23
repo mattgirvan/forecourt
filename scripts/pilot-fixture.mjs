@@ -171,6 +171,12 @@ try {
     assert.equal(response.status, expected, body);
   }
   await deliver(400, checkout, true);
+  // A valid test signature must still be refused on a production deployment.
+  process.env.VERCEL_ENV = "production";
+  await deliver(400);
+  process.env.VERCEL_ENV = "preview";
+  assert.equal((await one("select status from orders")).status, "pending");
+  assert.equal(mail.length, 0);
   await deliver(422, { ...checkout, amount_total: 1 });
   await deliver(422, { ...checkout, metadata: { ...checkout.metadata, tenant_id: "2" } });
   assert.equal((await one("select status from tenants")).status, "briefing");

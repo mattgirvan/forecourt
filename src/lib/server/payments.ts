@@ -429,6 +429,7 @@ export type WebhookEvent = {
 };
 
 export type WebhookDeps = {
+  liveOnly?: boolean;
   stripeSecret: string | undefined;
   webhookSecret: string | undefined;
   /** null when SUPABASE_SERVICE_ROLE_KEY is missing. */
@@ -479,6 +480,15 @@ export async function handleStripeWebhook(
     event = deps.constructEvent(raw, signature, deps.webhookSecret);
   } catch {
     return { status: 400, body: "bad signature" };
+  }
+
+  // Verify the signed event before deciding whether it belongs on this database.
+  // A misrouted event must never trigger an order, an email or a subscription update.
+  const keyMode = /^(?:sk|rk)_(live|test)_/.exec(deps.stripeSecret)?.[1];
+  if ((deps.liveOnly && (event.livemode !== true || keyMode !== "live")) ||
+      (keyMode && event.livemode !== (keyMode === "live"))) {
+    log.error("[stripe-webhook] Stripe mode mismatch. Check deployment and endpoint configuration.");
+    return { status: 400, body: "Stripe mode mismatch" };
   }
 
   const closeEvent = event.type === "checkout.session.expired" || event.type === "checkout.session.async_payment_failed";
