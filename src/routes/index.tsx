@@ -82,7 +82,7 @@ const floorGaps = [
     cta: "See the smart key locator",
   },
   {
-    title: "Has it been photographed",
+    title: "Has it been photographed?",
     line: "On the ramp, in the studio, done. The listing does not wait on a WhatsApp.",
     href: "/for/photo-status" as const,
     cta: "See car photo status",
@@ -136,7 +136,7 @@ function Home() {
           className="rise mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
           style={{ animationDelay: "180ms" }}
         >
-          Give sales, your showroom host and your vehicle progressor one list. See which cars are waiting, on the ramp or in the studio.
+          Forecourt gives sales, your showroom host and your vehicle progressor one shared stock list alongside your CRM. Try it below with four sample cars.
         </p>
         <div className="rise mt-9" style={{ animationDelay: "260ms" }}>
           <div className="flex flex-wrap items-center justify-center gap-4">

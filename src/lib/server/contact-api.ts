@@ -69,8 +69,8 @@ async function sendEnquiryEmail(data: ContactBody, meta: { ip: string; ua: strin
     `Work email: ${data.email}`,
     `Phone: ${data.phone || "(none)"}`,
     `Dealership / group: ${data.dealership}`,
-    `Role: ${labelForRole(data.role)}`,
-    `Sites: ${labelForSites(data.sites)}`,
+    `Role: ${labelForRole(data.role) || "Not supplied"}`,
+    `Sites: ${labelForSites(data.sites) || "Not supplied"}`,
     `Topic: ${labelForTopic(data.topic)}`,
     "",
     data.message,
@@ -151,9 +151,14 @@ export async function handleContactPost(request: Request): Promise<Response> {
   }
 
   const meta = { ip, ua };
+  const failed = (reason: string) => {
+    // Keep the other delivery route available even when an SDK throws.
+    console.error("[contact]", reason);
+    return { ok: false as const, reason };
+  };
   const [mail, db] = await Promise.all([
-    sendEnquiryEmail(data, meta),
-    saveEnquiry(data, meta),
+    sendEnquiryEmail(data, meta).catch(() => failed("email_unavailable")),
+    saveEnquiry(data, meta).catch(() => failed("db_unavailable")),
   ]);
 
   if (mail.ok || db.ok) {

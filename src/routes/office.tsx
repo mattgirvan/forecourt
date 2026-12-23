@@ -1,3 +1,4 @@
+import { EnquiryInbox } from "@/components/office/enquiry-inbox";
 import { DemoMeetings } from "@/components/office/demo-meetings";
 import { BillingReview, DailyBilling } from "@/components/office/billing-review";
 import { DemoReport } from "@/components/office/demo-report";
@@ -361,6 +362,7 @@ function OfficeInner() {
             onOpen={(id) => go({ tab: "customers", id })}
             onSearch={() => go({ tab: "customers" })}
           />
+          {token && me.role === "owner" && <EnquiryInbox key={me.email} token={token} />}
           {token && me.role === "owner" && <DemoReport token={token} />}
           {token && me.role === "owner" && <DemoMeetings token={token} />}
           </>
