@@ -19,7 +19,7 @@ Desk PR [#19](https://github.com/mattgirvan/forecourt-desk/pull/19) at `64021cd2
 
 ## Release sequence
 
-1. Record the current production deployment, branch commits and database backup. Use isolated credentials, fictional staff and a separate test calendar. Confirm every service points at the intended environment. Some server helpers still pin the Forecourt control plane. Never reuse production service credentials in a rehearsal. Never run Desk migrations on the control plane or reuse Aberdeen.
+1. Record the current production deployment, branch commits and database backup. Use isolated credentials, fictional staff and a separate test calendar. Confirm every service points at the intended environment. The default database URL is production. Set VITE_SUPABASE_URL and its corresponding public key at build time and verify the target before any hosted test. Never reuse production service credentials in a rehearsal. Never run Desk migrations on the control plane or reuse Aberdeen.
 2. Test the SQL on an isolated control-plane copy. Apply the existing baseline, including entitlement and verified-sign-in guards, then `supabase/start-site-trial.sql`, `supabase/pilot-receipt.sql`, `supabase/daily-billing.sql`, `supabase/demo-totals.sql` and `supabase/demo-meetings.sql`. Check role grants and the receipt trigger. These files add no historical backfill. A failed receipt rolls back the order status and build queue entry. Tenant entitlement is a separate write, so verify the actual order before provisioning.
 3. Inspect Stripe webhook delivery to the deployed Forecourt endpoint `/api/stripe/webhook`. Check checkout.session.completed, checkout.session.expired, checkout.session.async_payment_succeeded, checkout.session.async_payment_failed, customer.subscription.updated, customer.subscription.deleted, invoice.payment_failed, invoice.payment_succeeded and invoice.paid. Verify signing secrets and retries with an isolated Stripe sandbox. The production intake guard deliberately blocks preview and test keys. Use a separate isolated test harness for provider tests. Never weaken production checks or run test payments against the shared database.
 4. Rehearse a signed checkout, failure and replay, one welcome message to a controlled test inbox, kickoff booking, an interrupted build, re-run, access checks and cancellation. Verify a refund cannot be reversed by a delayed success event. Check Stripe directly when a refund or subscription stop is uncertain. A subscription marked active alone does not prove settlement.
@@ -47,3 +47,15 @@ For an application rollback, restore the recorded deployment only after checking
 ## Reproduce locally
 
 Use Node 24 and the locked dependencies. Run `npm test`, `npm run typecheck` and `node scripts/with-app-env.mjs vite build`. In the separate Desk checkout run `npm test` and `npm run build`. The local SQL fixture uses PGlite and simulated auth roles. It does not prove hosted email delivery, DNS, hosted backup restore or live settlement.
+
+## Phase 5 · Repeatable offline rehearsal
+
+From a clean checkout with Node 24 and dependencies installed, run `node scripts/rehearse-pilot.mjs`. The runner builds disposable Vercel output with a fictional database URL and invokes the compiled webhook. It skips the deployment migration command. The fixture uses embedded PostgreSQL with project SQL, stub identities and a limited local REST adapter. It intercepts fetch and checks that the team email goes to a fictional sink. It does not run Stripe Checkout, contact the hosted database, deliver email or book a call.
+
+The fixture signs synthetic Stripe events locally. The fictional session identifier deliberately has the live prefix required by the SQL receipt guard. A real sandbox session has a different prefix and cannot stand in for this test. Keep the production guard unchanged. Verify the actual provider boundary separately in an isolated sandbox.
+
+Expect errors for the rejected amounts, dealership mismatch and forced queue outage. Require exit code 0 and both PASS lines. Stop on unexpected external requests, a second receipt or email, early access acceptance, deadline drift or reopening after a simulated refund.
+
+**Recovery rule** · If the queue fails, the tenant can already say trial while the order is pending. Hold provisioning. Check the matching order, tenant, amount and Stripe session before retrying the original event. After recovery require one paid order, one customer-visible paid stage and one kickoff message. Verify the deadline is still blank until owner acceptance. Never charge the customer again to repair a missing receipt.
+
+**Hosted evidence still required** · Record the isolated project and deployment IDs, sandbox delivery status and retry, test inbox receipt, test calendar confirmation, Desk access, restore result and operator sign-off. Record references only. Keep secrets and personal data out of the release notes.
