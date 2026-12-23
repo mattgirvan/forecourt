@@ -201,7 +201,7 @@ export const EMAILS: EmailDoc[] = [
       },
       {
         t: "p",
-        text: "If already live, the first month is due at conversion. Otherwise it starts at go-live or 180 days after payment, whichever comes first. Forecourt is not VAT registered. No VAT is charged.",
+        text: "If your desk is already live when you continue, the first month is due then. Otherwise it starts at go-live or 180 days after payment, whichever comes first. Forecourt is not VAT registered. No VAT is charged.",
       },
       {
         t: "cta",

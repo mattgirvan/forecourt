@@ -79,10 +79,10 @@ export const PLANS: Record<PlanId, Plan> = {
     minSites: 1,
     sellNow: true,
     body: "Manage stock, orders and customer handovers at a single dealership.",
-    why: "The 60-day trial lives here and only here. We set up your desk within 7 working days of the kickoff call. If it does not earn its keep, we have not built a group.",
+    why: "The 60-day pilot is for the Site plan only. We set up your desk within 7 working days of the kickoff call. If it does not earn its keep, we have not built a group.",
     includes: [
       "One site, one desk",
-      "Sales, management, host, and progressor on the trial",
+      "Sales, management, host, and progressor on the pilot",
       "Host, progressor, admin, accounts when you subscribe",
       "Spreadsheet ingest to start",
     ],
