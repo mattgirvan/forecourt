@@ -1,3 +1,4 @@
+import { BookDemoButton } from "@/components/demo-trial-cta";
 import type { ReactNode } from "react";
 import { CalendarDays } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -119,7 +120,7 @@ export function AfterYouPayStrip({ className, primary }: { className?: string; p
         </div>
         <div className="flex flex-wrap gap-2">
           {primary}
-          <BookCallButton />
+          <BookDemoButton />
         </div>
       </div>
       <AfterYouPaySteps layout="grid" className="mt-6" />
