@@ -94,7 +94,7 @@ export function HowPage() {
       <section className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 sm:pb-24">
         <Reveal className="mt-16">
           <p className="text-[13px] font-medium text-muted">Where you log in</p>
-          <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight">Where you log in</h2>
+          <h2 className="mt-3 max-w-2xl text-3xl font-semibold tracking-tight">Five places to log in</h2>
           <p className="mt-3 max-w-xl text-sm text-muted">
             Your administrator manages staff access. Customers only see their own order, and Forecourt support uses a separate system.
           </p>
