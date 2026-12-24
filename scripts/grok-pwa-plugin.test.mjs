@@ -467,19 +467,22 @@ test("strips install params from the app link", () => {
 });
 
 test("names the install page from host slug", () => {
-  assert.equal(appNameFromHost("localhost:8080"), "Grok App");
-  assert.equal(appNameFromHost("172.17.154.217:8080"), "Grok App");
+  assert.equal(appNameFromHost("localhost:8080"), "Forecourt");
+  assert.equal(appNameFromHost("172.17.154.217:8080"), "Forecourt");
   assert.equal(appNameFromHost("wild-race.grok.me"), "Wild Race");
 });
 
 test("rejects hosts that are not plain slugs", () => {
-  assert.equal(appNameFromHost("<script>alert(1)</script>"), "Grok App");
-  assert.equal(appNameFromHost('"><img src=x onerror=1>.grok.me'), "Grok App");
+  assert.equal(appNameFromHost("<script>alert(1)</script>"), "Forecourt");
+  assert.equal(appNameFromHost('"><img src=x onerror=1>.grok.me'), "Forecourt");
 });
 
 test("renders install page markup", () => {
   const html = renderInstallPage("wild-race.grok.me", "/?install=1&platform=ios");
-  assert.match(html, /Add Wild Race to your/);
+  // Forecourt brands the install page itself, so the host slug is not used.
+  assert.match(html, /Add Forecourt to your/);
+  // No Grok branding in the page. The asset folder /__grok/ is only a path.
+  assert.doesNotMatch(html.replace(/\/__grok\//g, "/"), /grok/i);
   assert.match(html, /\/__grok\/install\/styles\.css/);
   assert.match(html, /href="\/"/);
   assert.equal(html.includes("{{APP_NAME}}"), false);
@@ -491,11 +494,26 @@ test("escapes host-derived values in the install page", () => {
   assert.equal(html.includes("<script>alert(1)</script>"), false);
 });
 
-test("renders the manifest with the per-app name", () => {
-  const manifest = JSON.parse(renderWebManifest("wild-race.grok.me"));
-  assert.equal(manifest.name, "Wild Race");
-  assert.equal(manifest.short_name, "Wild Race");
-  assert.equal(manifest.icons[0].src, "/__grok/icon-180.png");
+test("renders the manifest with the Forecourt name and icons", () => {
+  for (const host of ["wild-race.grok.me", "www.forecourt.me", "localhost:8080"]) {
+    const manifest = JSON.parse(renderWebManifest(host));
+    assert.equal(manifest.name, "Forecourt");
+    assert.equal(manifest.short_name, "Forecourt");
+    assert.equal(JSON.stringify(manifest).replaceAll("/__grok/", "/").toLowerCase().includes("grok"), false);
+  }
+  const manifest = JSON.parse(renderWebManifest("www.forecourt.me"));
+  assert.deepEqual(
+    manifest.icons.map((icon) => [icon.src, icon.sizes, icon.purpose]),
+    [
+      ["/__grok/icons/icon-192.png", "192x192", "any"],
+      ["/__grok/icons/icon-512.png", "512x512", "any"],
+      ["/__grok/icons/icon-192-maskable.png", "192x192", "maskable"],
+      ["/__grok/icons/icon-512-maskable.png", "512x512", "maskable"],
+    ],
+  );
+  for (const icon of manifest.icons) {
+    readFileSync(join(TEMPLATE_ROOT, "public", icon.src.slice(1)));
+  }
 });
 
 // Tripwires: the deployed-app path only works if Nitro scans server/ — an

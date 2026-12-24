@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="84 0 236 230" width="236" height="230" role="img" aria-labelledby="t">
+<title id="t">An iPhone in Safari. The Share button, a square with an arrow pointing up, is highlighted in the bottom bar.</title>
+<defs>
+  <clipPath id="scr"><rect x="96" y="10" width="128" height="212" rx="20"/></clipPath>
+</defs>
+<!-- phone -->
+<rect x="92" y="6" width="136" height="220" rx="24" fill="#0a0b0a" stroke="#3a3d3a" stroke-width="2"/>
+<g clip-path="url(#scr)">
+  <rect x="96" y="10" width="128" height="212" fill="#141614"/>
+  <rect x="140" y="16" width="40" height="9" rx="4.5" fill="#0a0b0a"/>
+  <!-- page content -->
+  <circle cx="160" cy="62" r="14" fill="none" stroke="#d9a24b" stroke-width="6" stroke-dasharray="16 6"/>
+  <text x="160" y="67" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#eeeee8">F</text>
+  <rect x="116" y="90" width="88" height="7" rx="3.5" fill="#2a2d2a"/>
+  <rect x="124" y="103" width="72" height="7" rx="3.5" fill="#2a2d2a"/>
+  <rect x="112" y="122" width="96" height="34" rx="6" fill="#1b1d1b" stroke="#2a2d2a"/>
+  <!-- bottom bar -->
+  <rect x="96" y="184" width="128" height="38" fill="#1b1d1b"/>
+  <rect x="96" y="184" width="128" height="1" fill="#2f322f"/>
+  <rect x="108" y="191" width="76" height="16" rx="8" fill="#242724"/>
+  <text x="146" y="202.5" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="7.5" fill="#969891">forecourt.me</text>
+  <!-- share icon -->
+  <g stroke="#d9a24b" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M197 196 v-5 h12 v5"/>
+    <path d="M203 198 v-12"/>
+    <path d="M200 189 l3 -3 l3 3"/>
+  </g>
+</g>
+<!-- highlight ring on share -->
+<circle cx="203" cy="193" r="13" fill="none" stroke="#d9a24b" stroke-width="2"/>
+<!-- callout -->
+<rect x="236" y="150" width="76" height="26" rx="13" fill="#d9a24b"/>
+<text x="274" y="167" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#0a0b0a">Share</text>
+<path d="M236 166 C226 170 220 178 217 186" fill="none" stroke="#d9a24b" stroke-width="2" stroke-linecap="round"/>
+<path d="M214 180 l3 7 l6 -4" fill="none" stroke="#d9a24b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

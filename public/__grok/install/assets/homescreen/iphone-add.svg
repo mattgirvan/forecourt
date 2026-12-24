@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="84 0 236 230" width="236" height="230" role="img" aria-labelledby="t">
+<title id="t">The iPhone Share menu is open. The Add to Home Screen row, with a plus in a square, is highlighted.</title>
+<defs>
+  <clipPath id="scr2"><rect x="96" y="10" width="128" height="212" rx="20"/></clipPath>
+</defs>
+<rect x="92" y="6" width="136" height="220" rx="24" fill="#0a0b0a" stroke="#3a3d3a" stroke-width="2"/>
+<g clip-path="url(#scr2)">
+  <rect x="96" y="10" width="128" height="212" fill="#141614"/>
+  <rect x="140" y="16" width="40" height="9" rx="4.5" fill="#0a0b0a"/>
+  <rect x="96" y="10" width="128" height="212" fill="#000000" opacity="0.45"/>
+  <!-- sheet -->
+  <rect x="96" y="78" width="128" height="144" rx="14" fill="#1b1d1b"/>
+  <rect x="150" y="84" width="20" height="3" rx="1.5" fill="#3a3d3a"/>
+  <rect x="106" y="94" width="18" height="18" rx="4" fill="#242724"/>
+  <text x="115" y="107" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="10" font-weight="700" fill="#d9a24b">F</text>
+  <rect x="130" y="97" width="60" height="5" rx="2.5" fill="#3a3d3a"/>
+  <rect x="130" y="106" width="40" height="4" rx="2" fill="#2a2d2a"/>
+  <rect x="104" y="120" width="112" height="1" fill="#2f322f"/>
+  <!-- rows -->
+  <rect x="106" y="128" width="70" height="5" rx="2.5" fill="#3a3d3a"/>
+  <rect x="106" y="146" width="56" height="5" rx="2.5" fill="#3a3d3a"/>
+  <!-- highlighted row -->
+  <rect x="101" y="158" width="118" height="24" rx="7" fill="#d9a24b" fill-opacity="0.16" stroke="#d9a24b" stroke-width="1.5"/>
+  <text x="108" y="173.5" font-family="Inter, Arial, sans-serif" font-size="8.5" font-weight="600" fill="#eeeee8">Add to Home Screen</text>
+  <g stroke="#d9a24b" stroke-width="1.4" fill="none">
+    <rect x="199" y="163" width="13" height="13" rx="3"/>
+    <path d="M205.5 166 v7 M202 169.5 h7" stroke-linecap="round"/>
+  </g>
+  <rect x="106" y="192" width="64" height="5" rx="2.5" fill="#3a3d3a"/>
+  <rect x="106" y="208" width="50" height="5" rx="2.5" fill="#3a3d3a"/>
+</g>
+<circle cx="30" cy="30" r="16" fill="#d9a24b"/>
+<text x="30" y="35.5" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="16" font-weight="700" fill="#0a0b0a">2</text>
+</svg>
