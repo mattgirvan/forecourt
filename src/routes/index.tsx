@@ -181,7 +181,7 @@ function Home() {
 
       <section className="mx-auto max-w-5xl px-4 py-20 sm:px-6 sm:py-28">
         <Reveal className="text-center">
-          <p className="text-[13px] font-medium text-muted">Why this isn’t your CRM</p>
+          <p className="text-[13px] font-medium text-muted">From the founder</p>
           <h2 className="mx-auto mt-3 max-w-2xl text-4xl font-semibold tracking-tight sm:text-5xl">
             A note from Matt, the founder
           </h2>
