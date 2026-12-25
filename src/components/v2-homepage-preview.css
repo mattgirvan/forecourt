@@ -1,0 +1,105 @@
+/* Forecourt v2 interactive homepage preview (pure CSS + WAAPI, zero extra libs) */
+
+.v2-outer {
+  background: #141614;
+  border: 1px solid #252625;
+  border-radius: 28px;
+}
+
+.v2-tablist {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.v2-tablist::-webkit-scrollbar {
+  display: none;
+}
+
+.v2-frame {
+  border-radius: 20px;
+  transition:
+    background-color 220ms ease,
+    border-color 220ms ease,
+    color 220ms ease;
+}
+
+.v2-frame[data-v2-theme="dark"] {
+  --v2-bg: #111214;
+  --v2-card: #181a1e;
+  --v2-card-hover: #1e2126;
+  --v2-fg: #f3f2ed;
+  --v2-muted: #a1a4ab;
+  --v2-border: #282b30;
+  --v2-track: #262930;
+  --v2-pill-bg: #202328;
+  --v2-car-body: #e7e5df;
+  --v2-car-window: #181a1e;
+  --v2-car-wheel: #d9a24b;
+  --v2-bay-line: rgba(243, 242, 237, 0.22);
+  background: var(--v2-bg);
+  color: var(--v2-fg);
+  border: 1px solid var(--v2-border);
+}
+
+.v2-frame[data-v2-theme="light"] {
+  --v2-bg: #f6f3ec;
+  --v2-card: #ffffff;
+  --v2-card-hover: #faf8f4;
+  --v2-fg: #111214;
+  --v2-muted: #52555c;
+  --v2-border: #ded8cb;
+  --v2-track: #e6e0d3;
+  --v2-pill-bg: #ece7dc;
+  --v2-car-body: #1c1f24;
+  --v2-car-window: #f6f3ec;
+  --v2-car-wheel: #b9822d;
+  --v2-bay-line: rgba(17, 18, 20, 0.22);
+  background: var(--v2-bg);
+  color: var(--v2-fg);
+  border: 1px solid var(--v2-border);
+}
+
+.v2-card {
+  background: var(--v2-card);
+  border: 1px solid var(--v2-border);
+  border-radius: 20px;
+}
+
+.v2-pill {
+  background: var(--v2-pill-bg);
+  color: var(--v2-muted);
+  border: 1px solid var(--v2-border);
+}
+
+.v2-spotlight-banner {
+  transition: background-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.v2-headlight-beam {
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.v2-headlight-beam[data-on="1"] {
+  opacity: 1;
+  animation: v2HeadlightPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes v2HeadlightPulse {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-frame,
+  .v2-spotlight-banner,
+  .v2-headlight-beam {
+    transition: opacity 150ms ease;
+    animation: none;
+  }
+}

@@ -5,6 +5,7 @@ import { ContactPromo } from "@/components/contact-promo";
 import { PhotoExample } from "@/components/photo-example";
 
 import { HomeScrollScenes } from "@/components/home-scroll-scenes";
+import { V2HomepagePreview } from "@/components/v2-homepage-preview";
 import { SiteShell } from "@/components/site-shell";
 import { Button } from "@/components/ui/button";
 import { AfterYouPayStrip } from "@/components/journey/after-you-pay";
@@ -176,6 +177,8 @@ function Home() {
           </picture>
         </div>
       </section>
+
+      <V2HomepagePreview />
 
       <HomeScrollScenes />
 

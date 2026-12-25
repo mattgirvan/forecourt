@@ -7,7 +7,7 @@ function rowsFor(plan?: PlanId, billing?: BillingKind): Role[] {
   return [...ROLES];
 }
 
-/** Seat · Sees · GP · On trial? Single source: src/lib/roles.ts */
+/** Seat · Sees · GP · On pilot? Single source: src/lib/roles.ts */
 export function SeatMatrix({
   plan,
   billing,
@@ -31,7 +31,7 @@ export function SeatMatrix({
           <h3 className="mt-1 text-2xl font-semibold tracking-tight">Who sees what</h3>
         </div>
         <p className="max-w-sm text-xs leading-relaxed text-subtle">
-          Trial roles: sales, management, host, progressor. Administrator is a desk role, not the
+          Pilot roles: sales, management, host, progressor. Administrator is a desk role, not the
           Forecourt team.
         </p>
       </div>
@@ -58,8 +58,8 @@ export function SeatMatrix({
               <span className="hidden sm:inline">Sees GP?</span>
             </th>
             <th scope="col" className="py-2 font-medium">
-              <span className="sm:hidden">Trial?</span>
-              <span className="hidden sm:inline">On trial?</span>
+              <span className="sm:hidden">Pilot?</span>
+              <span className="hidden sm:inline">On pilot?</span>
             </th>
           </tr>
         </thead>

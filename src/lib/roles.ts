@@ -12,7 +12,7 @@ export const ROLES = [
     id: "sales",
     label: "Sales",
     title: "Sales executive",
-    sees: "Own customers only. Locator, GP on their book, customer view.",
+    sees: "Own customers only. Locator, deals, customer view. No GP.",
     cannot: "Everyone else's deals. Staff admin. Group totals.",
     packages: ["site", "franchise", "group"] as PlanId[],
     trial: true,

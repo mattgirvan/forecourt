@@ -83,7 +83,7 @@ export const PLANS: Record<PlanId, Plan> = {
     includes: [
       "One site, one desk",
       "Sales, management, host, and progressor on the pilot",
-      "Host, progressor, admin, accounts when you subscribe",
+      "Administrator and accounts when you subscribe",
       "Spreadsheet ingest to start",
     ],
   },
