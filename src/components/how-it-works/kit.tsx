@@ -7,19 +7,17 @@ export { FakeCursor, placeCursor, pointIn, seg, ease, lerp, clamp01 } from "@/co
 /*
  * Shared kit for the How it works steps.
  *
- * Every step is a track with a stage inside. On desktop (1024px and up) the track is
- * tall and the stage is position: sticky, so scroll progress through the track (0 to 1)
- * drives the beats. A single rAF-throttled scroll handler writes that progress into
- * --p on the track and hands it to the step. Below 1024px there is no pin and no
- * scrub: the same beats play once by time when the stage comes into view. Reduced
- * motion jumps straight to the end state.
+ * Every step is a track with a sticky stage inside across desktop, tablet, and phone,
+ * matching the homepage scroll scenes. Scroll progress through the track (0 to 1)
+ * drives the beats via a single rAF-throttled scroll handler that writes --p on the
+ * track and hands it to the step. Reduced motion jumps straight to the end state.
  */
 
 export const DESKTOP_MQ = "(min-width: 1024px)";
 export const REDUCED_MQ = "(prefers-reduced-motion: reduce)";
 export const TOTAL_STEPS = 6;
 
-export function useStepProgress<T extends HTMLElement>(onFrame: (p: number) => void, playMs = 4200) {
+export function useStepProgress<T extends HTMLElement>(onFrame: (p: number) => void, _playMs = 4200) {
   const ref = useRef<T>(null);
   const frame = useRef(onFrame);
   frame.current = onFrame;
@@ -27,7 +25,6 @@ export function useStepProgress<T extends HTMLElement>(onFrame: (p: number) => v
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const desk = window.matchMedia(DESKTOP_MQ);
     const reduced = window.matchMedia(REDUCED_MQ);
     let raf = 0;
     let last = -1;
@@ -48,74 +45,46 @@ export function useStepProgress<T extends HTMLElement>(onFrame: (p: number) => v
         cleanup = () => {};
         return;
       }
-      if (desk.matches) {
-        let near = false;
-        const measure = () => {
-          raf = 0;
-          const r = el.getBoundingClientRect();
-          const span = r.height - window.innerHeight;
-          emit(span > 1 ? clamp01(-r.top / span) : 1);
-        };
-        const schedule = () => {
-          if (near && !raf) raf = requestAnimationFrame(measure);
-        };
-        const io = new IntersectionObserver(
-          ([entry]) => {
-            near = Boolean(entry?.isIntersecting);
-            schedule();
-          },
-          { rootMargin: "25% 0px" },
-        );
-        io.observe(el);
-        window.addEventListener("scroll", schedule, { passive: true });
-        window.addEventListener("resize", schedule, { passive: true });
-        measure();
-        cleanup = () => {
-          io.disconnect();
-          window.removeEventListener("scroll", schedule);
-          window.removeEventListener("resize", schedule);
-          if (raf) cancelAnimationFrame(raf);
-          raf = 0;
-        };
-        return;
-      }
-      // Phones and tablets: play once on view, by time.
-      emit(0);
-      let start = 0;
-      let played = false;
-      const tick = (t: number) => {
-        if (!start) start = t;
-        const p = clamp01((t - start) / playMs);
-        emit(p);
-        raf = p < 1 ? requestAnimationFrame(tick) : 0;
+      let near = false;
+      const measure = () => {
+        raf = 0;
+        const r = el.getBoundingClientRect();
+        const span = r.height - window.innerHeight;
+        emit(span > 1 ? clamp01(-r.top / span) : 1);
+      };
+      const schedule = () => {
+        if (!raf) raf = requestAnimationFrame(measure);
+      };
+      const onScroll = () => {
+        if (near) schedule();
       };
       const io = new IntersectionObserver(
         ([entry]) => {
-          if (entry?.isIntersecting && !played) {
-            played = true;
-            io.disconnect();
-            raf = requestAnimationFrame(tick);
-          }
+          near = Boolean(entry?.isIntersecting);
+          schedule();
         },
-        { threshold: 0.4 },
+        { rootMargin: "25% 0px" },
       );
       io.observe(el);
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", schedule, { passive: true });
+      measure();
       cleanup = () => {
         io.disconnect();
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", schedule);
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
       };
     };
 
     setup();
-    desk.addEventListener("change", setup);
     reduced.addEventListener("change", setup);
     return () => {
       cleanup();
-      desk.removeEventListener("change", setup);
       reduced.removeEventListener("change", setup);
     };
-  }, [playMs]);
+  }, []);
 
   return ref;
 }
