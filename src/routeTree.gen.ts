@@ -22,6 +22,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SecurityRouteImport } from './routes/security'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TrustRouteImport } from './routes/trust'
+import { Route as V2RouteImport } from './routes/v2'
 import { Route as ApiContactRouteImport } from './routes/api/contact'
 import { Route as ForBesideCrmRouteImport } from './routes/for/beside-crm'
 import { Route as ForCustomerLiveTrackRouteImport } from './routes/for/customer-live-track'
@@ -106,6 +107,11 @@ const TermsRoute = TermsRouteImport.update({
 const TrustRoute = TrustRouteImport.update({
   id: '/trust',
   path: '/trust',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const V2Route = V2RouteImport.update({
+  id: '/v2',
+  path: '/v2',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiContactRoute = ApiContactRouteImport.update({
@@ -225,6 +231,7 @@ export interface FileRoutesByFullPath {
   '/security': typeof SecurityRoute
   '/terms': typeof TermsRoute
   '/trust': typeof TrustRoute
+  '/v2': typeof V2Route
   '/api/contact': typeof ApiContactRoute
   '/for/beside-crm': typeof ForBesideCrmRoute
   '/for/customer-live-track': typeof ForCustomerLiveTrackRoute
@@ -260,6 +267,7 @@ export interface FileRoutesByTo {
   '/security': typeof SecurityRoute
   '/terms': typeof TermsRoute
   '/trust': typeof TrustRoute
+  '/v2': typeof V2Route
   '/api/contact': typeof ApiContactRoute
   '/for/beside-crm': typeof ForBesideCrmRoute
   '/for/customer-live-track': typeof ForCustomerLiveTrackRoute
@@ -296,6 +304,7 @@ export interface FileRoutesById {
   '/security': typeof SecurityRoute
   '/terms': typeof TermsRoute
   '/trust': typeof TrustRoute
+  '/v2': typeof V2Route
   '/api/contact': typeof ApiContactRoute
   '/for/beside-crm': typeof ForBesideCrmRoute
   '/for/customer-live-track': typeof ForCustomerLiveTrackRoute
@@ -333,6 +342,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/terms'
     | '/trust'
+    | '/v2'
     | '/api/contact'
     | '/for/beside-crm'
     | '/for/customer-live-track'
@@ -368,6 +378,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/terms'
     | '/trust'
+    | '/v2'
     | '/api/contact'
     | '/for/beside-crm'
     | '/for/customer-live-track'
@@ -403,6 +414,7 @@ export interface FileRouteTypes {
     | '/security'
     | '/terms'
     | '/trust'
+    | '/v2'
     | '/api/contact'
     | '/for/beside-crm'
     | '/for/customer-live-track'
@@ -439,6 +451,7 @@ export interface RootRouteChildren {
   SecurityRoute: typeof SecurityRoute
   TermsRoute: typeof TermsRoute
   TrustRoute: typeof TrustRoute
+  V2Route: typeof V2Route
   ApiContactRoute: typeof ApiContactRoute
   ForBesideCrmRoute: typeof ForBesideCrmRoute
   ForCustomerLiveTrackRoute: typeof ForCustomerLiveTrackRoute
@@ -552,6 +565,13 @@ declare module '@tanstack/react-router' {
       path: '/trust'
       fullPath: '/trust'
       preLoaderRoute: typeof TrustRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/v2': {
+      id: '/v2'
+      path: '/v2'
+      fullPath: '/v2'
+      preLoaderRoute: typeof V2RouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/contact': {
@@ -711,6 +731,7 @@ const rootRouteChildren: RootRouteChildren = {
   SecurityRoute: SecurityRoute,
   TermsRoute: TermsRoute,
   TrustRoute: TrustRoute,
+  V2Route: V2Route,
   ApiContactRoute: ApiContactRoute,
   ForBesideCrmRoute: ForBesideCrmRoute,
   ForCustomerLiveTrackRoute: ForCustomerLiveTrackRoute,

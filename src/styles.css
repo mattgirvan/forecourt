@@ -5836,3 +5836,51 @@
 .wa-footer-pad {
   padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
 }
+
+/* -------------------------------------------------------------------------- */
+/* Forecourt v2 announcement bar & /v2 showcase cards                         */
+/* -------------------------------------------------------------------------- */
+.v2-banner-glow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(217, 162, 75, 0.45) 50%,
+    transparent 100%
+  );
+}
+
+.v2-hero-card {
+  position: relative;
+  overflow: hidden;
+  background-color: #141518;
+  background-image:
+    radial-gradient(
+      circle at 88% 12%,
+      rgba(217, 162, 75, 0.22) 0%,
+      rgba(217, 162, 75, 0.06) 38%,
+      transparent 68%
+    );
+}
+
+.v2-hero-card::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background-image: repeating-radial-gradient(
+    circle at 92% 10%,
+    rgba(217, 162, 75, 0.14) 0 1px,
+    transparent 1px 16px
+  );
+  mask-image: radial-gradient(circle at 92% 10%, #000 0%, rgba(0, 0, 0, 0.4) 36%, transparent 68%);
+  -webkit-mask-image: radial-gradient(
+    circle at 92% 10%,
+    #000 0%,
+    rgba(0, 0, 0, 0.4) 36%,
+    transparent 68%
+  );
+}
