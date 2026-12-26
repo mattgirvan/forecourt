@@ -3,7 +3,7 @@ import { PhrasePage } from "@/components/for/phrase-page";
 import { pageHead } from "@/lib/seo";
 
 const TITLE = "Dealership photography list | Forecourt";
-const DESCRIPTION = "Try a sample stock list and mark a vehicle as photographed.";
+const DESCRIPTION = "Keep track of which used cars still need photos before the next shoot.";
 
 export const Route = createFileRoute("/for/photo-status")({
   component: PhotoStatusPage,
@@ -18,10 +18,9 @@ export const Route = createFileRoute("/for/photo-status")({
 function PhotoStatusPage() {
   return (
     <PhrasePage
-      photoDemo
       eyebrow="Photographing used stock"
       h1="Planning the next shoot"
-      lead="Filter the list to see which cars still need pictures. Try changing one of the four examples below."
+      lead="Filter the list to see which cars still need pictures before the photographer arrives."
       points={[
         { title: "Before the photographer arrives", line: "Check which cars are still in preparation and decide which to bring round first." },
         { title: "After the shoot", line: "Mark the car as photographed. Your team still needs to upload the pictures and check the published advert." },

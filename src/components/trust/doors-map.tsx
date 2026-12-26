@@ -19,8 +19,8 @@ export const DOORS = [
   {
     id: "desk",
     title: "Your desk",
-    line: "Day-to-day sales OS on your own web address.",
-    for: "Staff with a seat.",
+    line: "Day-to-day sales tracker on your own web address.",
+    for: "Colleagues with a login.",
     href: null,
   },
   {

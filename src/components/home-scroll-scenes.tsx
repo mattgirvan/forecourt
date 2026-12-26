@@ -1032,15 +1032,15 @@ function ChaseScene() {
 /* ------------------------------------------------------------------ */
 
 const QUOTE_BRIEF =
-  "Family of four and a spaniel. Wants an SUV, around £350 a month. Likes a big 7 seat SUV and the Ford Kuga.";
+  "Family of four and a spaniel. Wants an SUV, around £350 a month. Likes a big 7-seater SUV and the Ford Kuga.";
 const QUOTE_HEADLINE = "Room for four, the dog and the weekend bags.";
 
 /** Rows the fill seeds: two named in the brief, one picked from stock. Finance is never filled. */
 const QUOTE_CARS = [
   {
-    name: "7 seat SUV SE L 1.5 petrol",
-    engine: "Automatic, 7 seats",
-    tagline: "Seven seats, room for the dog.",
+    name: "7-seater SUV SE L 1.5 petrol",
+    engine: "Automatic, 7-seater",
+    tagline: "Seven-seater, room for the dog.",
     monthly: "£367",
   },
   {

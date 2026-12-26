@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { ContactPromo } from "@/components/contact-promo";
-import { PhotoExample } from "@/components/photo-example";
 
 import { HomeScrollScenes } from "@/components/home-scroll-scenes";
 import { SiteShell } from "@/components/site-shell";
@@ -85,7 +84,7 @@ const floorGaps = [
     title: "Cars ready to advertise",
     line: "Filter the list before a shoot and update each car as you finish.",
     href: "/for/photo-status" as const,
-    cta: "Try the photography list",
+    cta: "How photography tracking works",
   },
   {
     title: "After a customer orders",
@@ -136,7 +135,7 @@ function Home() {
           className="rise mx-auto mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg"
           style={{ animationDelay: "180ms" }}
         >
-          Forecourt helps your team follow each car through preparation, keep track of orders and plan customer handovers. Try updating a car in the sample stock list below.
+          Forecourt helps your team follow each car through preparation, keep track of orders and plan customer handovers.
         </p>
         <div className="rise mt-9" style={{ animationDelay: "260ms" }}>
           <div className="flex flex-wrap items-center justify-center gap-4">
@@ -146,7 +145,6 @@ function Home() {
             </Link>
           </div>
         </div>
-        <PhotoExample />
         <div
           className="rise mx-auto mt-14 max-w-5xl overflow-hidden rounded-[2rem] border border-line shadow-soft sm:rounded-[2.5rem]"
           style={{ animationDelay: "340ms" }}

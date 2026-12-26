@@ -12,7 +12,7 @@ export const ROLES = [
     id: "sales",
     label: "Sales",
     title: "Sales executive",
-    sees: "Own customers only. Locator, GP on their book, customer view.",
+    sees: "Their own deals, stock and customer updates, without GP by default.",
     cannot: "Everyone else's deals. Staff admin. Group totals.",
     packages: ["site", "franchise", "group"] as PlanId[],
     trial: true,
@@ -65,7 +65,7 @@ export const ROLES = [
     packages: ["site", "franchise", "group"] as PlanId[],
     trial: false,
     tabs: ["overview", "pipeline"],
-    matrixSees: "People and settings the seat can touch",
+    matrixSees: "Colleagues, logins and desk settings",
     seesGp: "As flagged" as const,
   },
   {
@@ -106,7 +106,7 @@ export function rolesForPlan(plan: PlanId, billing: BillingKind = "subscription"
   });
 }
 
-/** Trial column for the public seat matrix. Principal is the package owner, not a trial seat. */
+/** Pilot column for the public roles table. Principal is the package owner, not a pilot role. */
 export function matrixTrialLabel(role: Pick<Role, "id" | "trial">) {
   if (role.id === "principal") return "Package owner";
   return role.trial ? "Yes" : "No";
