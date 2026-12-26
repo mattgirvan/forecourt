@@ -6,7 +6,7 @@ export const FEATURES = [
   { id: "customer", label: "Customer view", defaultOn: true },
   { id: "mind", label: "Keep in mind", defaultOn: true },
   { id: "forms", label: "Buy-in, quotes, car check", defaultOn: true },
-  { id: "manufacturer", label: "Manufacturer ingest", defaultOn: false },
+  { id: "manufacturer", label: "Manufacturer feed", defaultOn: false },
 ] as const;
 
 export type FeatureId = (typeof FEATURES)[number]["id"];
@@ -83,8 +83,8 @@ export const PLANS: Record<PlanId, Plan> = {
     includes: [
       "One site, one desk",
       "Sales, management, host, and progressor on the pilot",
-      "Host, progressor, admin, accounts when you subscribe",
-      "Spreadsheet ingest to start",
+      "Administrator and accounts when you subscribe",
+      "Spreadsheet import to start",
     ],
   },
   franchise: {
@@ -101,12 +101,12 @@ export const PLANS: Record<PlanId, Plan> = {
     minSites: 1,
     sellNow: true,
     body: "Manufacturer feed, option codes, unlimited staff logins.",
-    why: "Manufacturer ingest is a real build. Twelve months from go live, billed monthly.",
+    why: "Manufacturer feed is a real build. Twelve months from go live, billed monthly.",
     includes: [
       "One manufacturer brand",
       "Up to 5 sites included, then £100 a month per extra site",
       "Every role: host, progressor, admin, accounts",
-      "Manufacturer ingest and locator mapping",
+      "Manufacturer feed and locator mapping",
       "Billed monthly on a 12-month contract",
     ],
   },
@@ -126,7 +126,7 @@ export const PLANS: Record<PlanId, Plan> = {
     why: "A group is a project. Monthly billing starts the day your desks go live.",
     includes: [
       "Every site on the contract",
-      "Principal roll-up across the group",
+      "Dealer principal overview across the group",
       "Roles scoped to site and brand",
       "£249 per site / month, 12-month contract",
     ],
