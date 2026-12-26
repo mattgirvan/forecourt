@@ -7,7 +7,7 @@ function rowsFor(plan?: PlanId, billing?: BillingKind): Role[] {
   return [...ROLES];
 }
 
-/** Seat · Sees · GP · On pilot? Single source: src/lib/roles.ts */
+/** Role · Sees · GP · On pilot? Single source: src/lib/roles.ts */
 export function SeatMatrix({
   plan,
   billing,
